@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% set zh = page_lang == 'zh' %}
+{% block title %}{{ 'LNP Formulation Lab — 先评估配方，再决定实验。' if zh else 'LNP Formulation Lab — Evaluate formulations before experiments.' }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1>{% if zh %}先评估配方，<br>再决定实验。{% else %}Evaluate formulations,<br>then plan experiments.{% endif %}</h1>
+      <p class="hero-tagline">From formulation data to experimental insights.</p>
+      <p class="hero-lead">{% if zh %}输入 LNP 配方，查看 4 项理化探索性参考与 6 项效力研究性估计；<br>需要历史参照，再查配方库。{% else %}Enter an LNP formulation to view 4 exploratory physicochemical references and 6 research-grade efficacy estimates;<br>for historical context, explore the formulation library.{% endif %}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('evaluate.index') }}">{{ icon('zap', 17) }}{{ '开始配方评估' if zh else 'Start formulation evaluation' }}</a>
+        <a class="text-link hero-link" href="{{ url_for('explore.index') }}">{{ icon('book', 16) }}{{ '浏览配方库' if zh else 'Browse formulation library' }}</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="lnp-stage">
+        <svg class="lnp-art" viewBox="0 0 560 500" role="img" aria-label="{{ '脂质纳米颗粒与 mRNA 的科学示意插图' if zh else 'Schematic illustration of a lipid nanoparticle and mRNA' }}">
+          <defs>
+            <radialGradient id="stageGlow" cx="50%" cy="44%" r="58%">
+              <stop offset="0%" stop-color="#3C7A63" stop-opacity="0.72"/>
+              <stop offset="60%" stop-color="#1C4D3E" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#0F342B" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="coreFill" cx="45%" cy="38%" r="70%">
+              <stop offset="0%" stop-color="#3D7D65"/>
+              <stop offset="100%" stop-color="#12392E"/>
+            </radialGradient>
+            <linearGradient id="mrnaStroke" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#D7E56F"/>
+              <stop offset="100%" stop-color="#F4F2EB"/>
+            </linearGradient>
+            <g id="lipidUnit">
+              <circle cx="0" cy="0" r="8.5" fill="#F4F2EB"/>
+              <circle cx="0" cy="0" r="3.2" fill="#1B4D3E"/>
+              <path d="M-2.7 8 C-4.4 17 -2.6 24 -4.4 33 M2.7 8 C1.1 17 3.4 24 1.8 33" fill="none" stroke="#D7E56F" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+            </g>
+            <g id="freeLipid">
+              <circle cx="0" cy="0" r="5.2" fill="#D7E56F" opacity="0.9"/>
+              <path d="M-1.8 5.4 C-2.8 11 -1.4 15 -2.6 21 M1.8 5.4 C0.9 11 2.3 15 1.2 21" fill="none" stroke="#F4F2EB" stroke-width="1.4" stroke-linecap="round" opacity="0.46"/>
+            </g>
+          </defs>
+
+          <rect width="560" height="500" fill="#12392E"/>
+          <circle cx="280" cy="238" r="255" fill="url(#stageGlow)"/>
+          <circle cx="280" cy="238" r="176" fill="none" stroke="#D7E56F" stroke-width="1" opacity="0.22" stroke-dasharray="2 9"/>
+          <circle cx="280" cy="238" r="142" fill="url(#coreFill)" stroke="#7FA795" stroke-width="1.2" stroke-opacity="0.7"/>
+
+          <g transform="translate(280 238)" opacity="0.96">
+            {% for deg in range(0, 360, 30) %}
+            <g transform="rotate({{ deg }}) translate(0 -168)"><use href="#lipidUnit"/></g>
+            {% endfor %}
+          </g>
+
+          <g opacity="0.94">
+            <path d="M205 266 C224 232 242 302 262 262 C280 226 298 276 316 246 C329 224 345 237 357 221" fill="none" stroke="url(#mrnaStroke)" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M214 252 C235 226 250 286 270 246 C286 218 306 258 325 232 C338 213 348 221 354 214" fill="none" stroke="#F4F2EB" stroke-width="1.2" stroke-linecap="round" opacity="0.38"/>
+            {% for x, y in [(225, 256), (253, 273), (283, 251), (313, 254), (338, 231)] %}
+            <circle cx="{{ x }}" cy="{{ y }}" r="3.1" fill="#D7E56F"/>
+            {% endfor %}
+          </g>
+
+          <g transform="translate(148 122) rotate(26) scale(1.2)"><use href="#freeLipid"/></g>
+          <g transform="translate(422 152) rotate(-34) scale(1.1)"><use href="#freeLipid"/></g>
+          <g transform="translate(454 326) rotate(14) scale(1.25)"><use href="#freeLipid"/></g>
+          <g transform="translate(122 350) rotate(-22) scale(1.05)"><use href="#freeLipid"/></g>
+          <g transform="translate(316 92) rotate(38) scale(0.9)"><use href="#freeLipid"/></g>
+          <g transform="translate(196 414) rotate(-12) scale(0.95)"><use href="#freeLipid"/></g>
+
+          <circle cx="88" cy="216" r="2.4" fill="#D7E56F" opacity="0.55"/>
+          <circle cx="476" cy="232" r="2.1" fill="#F4F2EB" opacity="0.45"/>
+          <circle cx="407" cy="420" r="2.6" fill="#D7E56F" opacity="0.5"/>
+          <circle cx="82" cy="410" r="1.8" fill="#F4F2EB" opacity="0.36"/>
+          <circle cx="382" cy="74" r="2" fill="#F4F2EB" opacity="0.42"/>
+        </svg>
+        <span class="stage-note">{{ 'LNP 结构示意，非真实显微图像' if zh else 'Schematic LNP illustration, not a microscopy image' }}</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section class="workspace-section home-paths">
+  <div class="container">
+    <div class="section-head home-paths-head">
+      <div>
+        <h2>{{ '从配方到证据' if zh else 'From formulation to evidence' }}</h2>
+      </div>
+      <div class="home-scope-pills" aria-label="{{ '当前可生成结果' if zh else 'Available outputs' }}">
+        <span><i class="scope-dot tone-green"></i>{{ '4 项理化 · 探索性参考' if zh else '4 physicochemical · exploratory references' }}</span>
+        <span><i class="scope-dot tone-amber"></i>{{ '6 项效力 · 研究性估计' if zh else '6 efficacy endpoints · research estimates' }}</span>
+        <span><i class="scope-dot tone-muted"></i>{{ '仅供参考' if zh else 'For reference only' }}</span>
+      </div>
+    </div>
+
+    <div class="home-path-grid">
+      <a class="home-path-card home-path-primary" href="{{ url_for('evaluate.index') }}">
+        <div class="home-path-art">
+          <img src="{{ url_for('static', filename='img/home-evaluate.svg') }}" alt="{{ '脂质配方生成理化与效力估计的示意' if zh else 'Illustration of formulation inputs generating physicochemical and efficacy estimates' }}" width="440" height="264">
+        </div>
+        <div class="home-path-body">
+          <span class="home-path-kicker"><span class="home-path-step">01</span></span>
+          <h3>{{ '配方评估' if zh else 'Formulation Evaluation' }}</h3>
+          <p>{{ '输入脂质组成，生成 4 项理化 + 6 项效力估计。' if zh else 'Enter lipid composition to generate 4 physicochemical and 6 efficacy estimates.' }}</p>
+          <span class="home-path-link">{{ '开始评估' if zh else 'Start evaluation' }}{{ icon('arrow-right', 15) }}</span>
+        </div>
+      </a>
+
+      <a class="home-path-card" href="{{ url_for('explore.index') }}">
+        <div class="home-path-art">
+          <img src="{{ url_for('static', filename='img/home-explore.svg') }}" alt="{{ '文献配方卡片与检索示意' if zh else 'Illustration of literature formulation cards and search' }}" width="440" height="264">
+        </div>
+        <div class="home-path-body">
+          <span class="home-path-kicker"><span class="home-path-step">02</span></span>
+          <h3>{{ '配方库' if zh else 'Formulation Library' }}</h3>
+          <p>{{ '浏览文献配方，按脂质组成对照。' if zh else 'Browse literature formulations and compare by lipid composition.' }}</p>
+          <span class="home-path-link">{{ '浏览配方' if zh else 'Browse formulations' }}{{ icon('arrow-right', 15) }}</span>
+        </div>
+      </a>
+
+      <a class="home-path-card" href="{{ url_for('screening.index') }}">
+        <div class="home-path-art">
+          <img src="{{ url_for('static', filename='img/home-screening.svg') }}" alt="{{ '脂质组分条件与候选配方排序示意' if zh else 'Illustration of lipid component filters and candidate formulation ranking' }}" width="440" height="264">
+        </div>
+        <div class="home-path-body">
+          <span class="home-path-kicker"><span class="home-path-step">03</span></span>
+          <h3>{{ '候选筛选' if zh else 'Candidate Screening' }}</h3>
+          <p>{{ '选择脂质组分，筛选并排序候选配方。' if zh else 'Select lipid components to screen and rank candidate formulations.' }}</p>
+          <span class="home-path-link">{{ '开始筛选' if zh else 'Start screening' }}{{ icon('arrow-right', 15) }}</span>
+        </div>
+      </a>
+
+      <a class="home-path-card" href="{{ url_for('evidence.index') }}">
+        <div class="home-path-art">
+          <img src="{{ url_for('static', filename='img/home-evidence.svg') }}" alt="{{ '盾牌与模型表现图示意' if zh else 'Illustration of evidence boundaries and model performance' }}" width="440" height="264">
+        </div>
+        <div class="home-path-body">
+          <span class="home-path-kicker"><span class="home-path-step">04</span></span>
+          <h3>{{ '证据与边界' if zh else 'Evidence & Boundaries' }}</h3>
+          <p>{{ '模型表现、算法对比与结论边界。' if zh else 'Model performance, algorithm comparisons, and interpretation limits.' }}</p>
+          <span class="home-path-link">{{ '查看证据' if zh else 'View evidence' }}{{ icon('arrow-right', 15) }}</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="boundary-band">
+  <div class="container boundary-band-inner">
+    <div>
+      <p class="boundary-band-text"><span class="band-icon">{{ icon('alert', 16) }}</span><span><strong>{{ '全部内容仅供参考' if zh else 'For reference only' }}</strong></span></p>
+    </div>
+    <a class="band-link" href="{{ url_for('evidence.index') }}#boundaries">{{ '查看证据与边界' if zh else 'View evidence & boundaries' }}{{ icon('arrow-right', 15) }}</a>
+  </div>
+</section>
+{% endblock %}

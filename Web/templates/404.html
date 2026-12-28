@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}页面不存在 · LNP Formulation Lab{% endblock %}
+{% block content %}
+<section class="section error-page">
+  <div class="container narrow">
+    <h1>页面不存在</h1>
+    <p class="page-lead">{{ message or '请求的页面或配方不存在，可能已被移除或输入有误。' }}</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('home') }}">返回首页</a>
+      <a class="btn btn-secondary" href="{{ url_for('explore.index') }}">浏览 Explore</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

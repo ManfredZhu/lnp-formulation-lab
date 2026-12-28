@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Candidate Screening · LNP Formulation Lab{% endblock %}
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">首页</a><span>/</span><span>候选筛选</span></div>
+    <div class="page-head-row page-head-row-art">
+      <div class="page-head-main">
+        <div class="page-head-title">
+          <span class="page-head-icon tone-teal">{{ icon('filter', 22) }}</span>
+          <div>
+            <h1>候选筛选</h1>
+            <p class="page-lead">选择脂质组分，按统一标准配比生成组合，批量评估 4 项理化探索性参考与 6 项效力研究性估计。</p>
+          </div>
+        </div>
+        <div class="head-links"><a class="text-link link-icon" href="{{ url_for('evaluate.index') }}">{{ icon('arrow-left', 14) }}单配方评估</a></div>
+      </div>
+      <div class="page-head-art" aria-hidden="true">
+        <img src="{{ url_for('static', filename='img/home-screening.svg') }}" alt="" width="440" height="264">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="screening-flow">
+      <section class="card screening-guide">
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('compass', 17) }}</span>筛选向导</h2></div>
+          <span class="badge badge-soft">第 1 步</span>
+        </div>
+        <ol class="stepper stepper-row">
+          <li class="is-active" data-s-step="1">
+            <span class="step-dot">1</span>
+            <div><strong>选择脂质</strong><small id="s-step1-hint">至少各选 1 个可电离与辅助脂质</small></div>
+            <span class="step-state" data-s-state>进行中</span>
+          </li>
+          <li data-s-step="2">
+            <span class="step-dot">2</span>
+            <div><strong>设定排序与展示</strong><small id="s-step2-hint">当前：包封率 · 展示 12 条</small></div>
+            <span class="step-state" data-s-state>已选择</span>
+          </li>
+          <li data-s-step="3">
+            <span class="step-dot">3</span>
+            <div><strong>生成并评估</strong><small id="s-step3-hint">批量评估后最多展示 12 个候选</small></div>
+            <span class="step-state" data-s-state>待开始</span>
+          </li>
+        </ol>
+      </section>
+
+      <form id="screening-form" class="card form-card screening-form" novalidate>
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-teal">{{ icon('grid', 17) }}</span>筛选网格</h2></div>
+        </div>
+        {% set rank_hints = {
+          'phys:size_nm': '接近文献中位',
+          'phys:pdi': '越低越好',
+          'phys:ee_pct': '越高越好',
+          'phys:zeta_potential_mv': '接近文献中位'
+        } %}
+        {% set class_zh = {'Ionizable': '可电离脂质', 'Helper': '辅助脂质', 'Sterol': '甾醇', 'PEG-lipid': 'PEG 脂质'} %}
+
+        <div class="screening-group">
+          <fieldset class="form-section">
+            <legend><span class="step-no">01</span> 可电离脂质 <small>Ionizable · 多选</small></legend>
+            <div class="checkbox-grid" id="ionizable-group">
+              {% for opt in options.Ionizable %}
+              <label class="check-pill"><input type="checkbox" name="ionizable_lipids" value="{{ opt.canonical_name }}" {% if opt.canonical_name in defaults.ionizable %}checked{% endif %}><span>{{ opt.canonical_name }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="screening-group">
+          <fieldset class="form-section">
+            <legend><span class="step-no">02</span> 辅助脂质 <small>Helper · 多选</small></legend>
+            <div class="checkbox-grid" id="helper-group">
+              {% for opt in options.Helper %}
+              <label class="check-pill"><input type="checkbox" name="helper_lipids" value="{{ opt.canonical_name }}" {% if opt.canonical_name in defaults.helper %}checked{% endif %}><span>{{ opt.canonical_name }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="screening-group">
+          <fieldset class="form-section">
+            <legend><span class="step-no">03</span> 甾醇 <small>Sterol · 单选</small></legend>
+            <div class="checkbox-grid" id="screening-sterol">
+              {% for opt in options.Sterol %}
+              <label class="check-pill"><input type="radio" name="screening-sterol" value="{{ opt.canonical_name }}" {% if opt.canonical_name == defaults.sterol %}checked{% endif %}><span>{{ opt.canonical_name }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="screening-group">
+          <fieldset class="form-section">
+            <legend><span class="step-no">04</span> PEG 脂质 <small>PEG-lipid · 单选</small></legend>
+            <div class="checkbox-grid" id="screening-peg">
+              {% for opt in options['PEG-lipid'] %}
+              <label class="check-pill"><input type="radio" name="screening-peg" value="{{ opt.canonical_name }}" {% if opt.canonical_name == defaults.peg %}checked{% endif %}><span>{{ opt.canonical_name }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="screening-group">
+          <fieldset class="form-section">
+            <legend><span class="step-no">05</span> 额外组分 <small>Additional · 可选 · 单选</small></legend>
+            <div class="checkbox-grid" id="screening-extra">
+              <label class="check-pill"><input type="radio" name="screening-extra" value="" checked><span>不添加</span></label>
+              {% for opt in options.Additional %}
+              <label class="check-pill"><input type="radio" name="screening-extra" value="{{ opt.canonical_name }}"><span>{{ opt.canonical_name }}{% if opt.lipid_class != 'Additional' %}<small class="pill-meta">{{ class_zh.get(opt.lipid_class, opt.lipid_class) }}</small>{% endif %}</span></label>
+              {% endfor %}
+            </div>
+            <p class="footnote">不添加时按四脂质标准配比：辅助 10、甾醇 38.5、PEG 1.5、可电离补足 50 mol%。添加额外组分时，额外组分固定 5 mol%，可电离脂质为 45 mol%。</p>
+          </fieldset>
+        </div>
+
+        <div class="screening-group">
+          <fieldset class="form-section">
+            <legend><span class="step-no">06</span> 排序与展示 <small>单选</small></legend>
+            <div class="screening-config-grid">
+              <div class="screening-config-block">
+                <span class="field-label">排序目标（单选，非综合评分）</span>
+                <div class="rank-group">
+                  <span class="rank-group-label">理化指标</span>
+                  <div class="checkbox-grid" id="screening-rank-by">
+                    {% for t in model_targets %}
+                    <label class="check-pill"><input type="radio" name="screening-rank-by" value="{{ t.target_key }}" data-kind="phys" data-short="{{ t.label }}" {% if t.target_key == defaults.rank_by %}checked{% endif %}><span>{{ t.label }}{% if t.unit != '—' %} {{ t.unit }}{% endif %} · {{ rank_hints.get(t.target_key, '') }}</span></label>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="rank-group">
+                  <span class="rank-group-label">效力 · 研究性估计（仅供参考）</span>
+                  <div class="checkbox-grid" id="screening-rank-by-efficacy">
+                    {% for t in efficacy_targets %}
+                    <label class="check-pill"><input type="radio" name="screening-rank-by" value="{{ t.target_key }}" data-kind="efficacy" data-short="{{ t.short or t.label }}"><span>{{ t.short or t.label }} · 研究性</span></label>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+              <div class="screening-config-block">
+                <span class="field-label">展示数量</span>
+                <div class="checkbox-grid" id="screening-top-n">
+                  {% for n in [6, 12, 24, 50] %}
+                  <label class="check-pill"><input type="radio" name="screening-top-n" value="{{ n }}" {% if n == 12 %}checked{% endif %}><span>{{ n }} 条</span></label>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </form>
+
+      <section class="card screening-actions" aria-label="预计筛选数量与生成候选">
+        <div class="screening-action-row">
+          <div class="estimate-block">
+            <div class="estimate-main">
+              <span class="estimate-kicker">预计筛选数量</span>
+              <div class="estimate-value"><strong id="candidate-estimate">6</strong><span>个</span></div>
+            </div>
+            <div class="estimate-copy">
+              <div id="candidate-formula" class="estimate-formula">3 种可电离 × 2 种辅助 = 6 个候选</div>
+              <p class="estimate-note">按可电离 × 辅助脂质生成；甾醇、PEG 与额外组分各取所选 1 种，配比固定；排序可选理化或效力研究性估计。</p>
+            </div>
+          </div>
+          <div class="screening-action-cta">
+            <button class="btn btn-primary btn-block" type="submit" form="screening-form" id="btn-run-screening">{{ icon('sparkles', 16) }}生成并评估候选</button>
+            <p class="form-status" id="screening-status"></p>
+          </div>
+        </div>
+        <p class="guide-note">结果为优先验证顺序，不是最佳配方结论。</p>
+      </section>
+    </div>
+    </div>
+
+    <div id="screening-results" class="screening-results" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('chart', 17) }}</span><span>候选结果<span class="meta-quiet" id="screening-caveat"></span></span></h2></div>
+          <div class="result-actions-inline">
+            <button class="btn btn-secondary btn-sm" type="button" id="btn-export-chart" disabled>{{ icon('download', 14) }}导出图表 PNG</button>
+          </div>
+        </div>
+        <div id="screening-summary" class="screening-summary"></div>
+        <details class="fold-inline fold-quiet screening-notes-fold" id="screening-notes-fold">
+          <summary>查看筛选说明与限制<span id="screening-notes-count"></span></summary>
+          <ul id="screening-notes" class="insight-list"></ul>
+        </details>
+        <div class="screening-chart-head">
+          <strong id="screening-chart-title">候选排序图</strong>
+          <span id="screening-chart-hint">按当前排序展示每个候选的预测值；点击柱形可定位下方候选组成。</span>
+        </div>
+        <div id="pareto-chart" class="screening-chart" aria-label="候选排序柱状图"></div>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>#</th><th>候选组成</th><th class="num" id="screening-rank-col" hidden></th><th class="num">预测粒径 nm</th><th class="num">预测 PDI</th><th class="num">预测 EE %</th><th class="num">预测 Zeta mV</th><th>适用域</th><th>标记</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="screening-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v=4" defer></script>
+<script src="{{ url_for('static', filename='js/screening.js') }}?v=17" defer></script>
+{% endblock %}

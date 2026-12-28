@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}指南与反馈 · LNP Formulation Lab{% endblock %}
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">首页</a><span>/</span><span>指南与反馈</span></div>
+    <div class="page-head-row page-head-row-art">
+      <div class="page-head-main">
+        <div class="page-head-title">
+          <span class="page-head-icon tone-amber">{{ icon('compass', 22) }}</span>
+          <div>
+            <h1>使用指南与反馈</h1>
+            <p class="page-lead">先用配方评估上手，再用配方库对照；结果解读与常见问题按需展开。</p>
+          </div>
+        </div>
+      </div>
+      <div class="page-head-art" aria-hidden="true">
+        <img src="{{ url_for('static', filename='img/home-guide.svg') }}" alt="" width="440" height="264">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container guide-grid">
+    <div class="guide-main">
+      <div class="card" id="workflow">
+        <div class="card-head"><div><h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('route', 17) }}</span>四步上手</h2></div></div>
+        <ol class="quick-steps">
+          <li>
+            <span class="step-no">01</span>
+            <div>
+              <h3><a class="text-link link-icon" href="{{ url_for('evaluate.index') }}">{{ icon('sliders', 15) }}配方评估：先评估配方</a></h3>
+              <p>只选脂质种类并填 mol%，不用先查文献；生成 4 项理化探索性参考与 6 项效力研究性估计。</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">02</span>
+            <div>
+              <h3><a class="text-link link-icon" href="{{ url_for('explore.index') }}">{{ icon('search', 15) }}配方库：对照真实配方</a></h3>
+              <p>自行搜索脂质、载荷、细胞系或文献作者，查看真实文献配方的组成、实测与来源；跨文献不做“谁更好”排序。</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">03</span>
+            <div>
+              <h3><a class="text-link link-icon" href="{{ url_for('screening.index') }}">{{ icon('filter', 15) }}候选筛选：整理优先验证顺序</a></h3>
+              <p>批量评估后查看候选表与排序柱状图，点击柱形可定位对应候选组成，点击“移至配方库”查看匹配的真实文献配方；候选不是“最佳配方”。</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">04</span>
+            <div>
+              <h3><a class="text-link link-icon" href="{{ url_for('evidence.index') }}">{{ icon('shield', 15) }}证据与边界：核对科学边界</a></h3>
+              <p>看核心结论、数据与目标、模型表现、算法对比与文献观察，再判断结果能说到什么程度。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <details class="fold-card" id="scientific">
+        <summary>
+          <span class="fold-no">A</span>
+          <div class="fold-title"><strong><span class="fold-icon">{{ icon('book', 15) }}</span>结果怎么理解</strong><small>适用域、敏感性、跨文献与模型边界</small></div>
+          <span class="fold-badge">8 条</span>
+        </summary>
+        <div class="fold-body">
+          <div class="rules-list">
+            <div class="rule"><span class="rule-mark">预测定位</span><div><strong>均仅供探索参考</strong><p>理化中包封率、粒径、PDI 有一定候选排序能力，Zeta 信号较弱；效力 6 项为研究性估计，仅用于探索排序。均不能当作定量结论或成功概率。</p></div></div>
+            <div class="rule"><span class="rule-mark">四维证据</span><div><strong>不合成单一分数</strong><p>历史表现、数据支持、输入完整性与稳定性独立呈现，不能读成一个“可信度”。</p></div></div>
+            <div class="rule"><span class="rule-mark">适用域</span><div><strong>域内 / 边界 / 域外</strong><p>基于已有文献配方的特征范围做诊断；域内不等于预测准确，域外候选默认不进入排序。</p></div></div>
+            <div class="rule"><span class="rule-mark">敏感性</span><div><strong>单变量扰动，不是置信区间</strong><p>对关键字段做单变量扰动观察预测波动，分为低 / 中 / 高；不是预测区间或统计显著性。</p></div></div>
+            <div class="rule"><span class="rule-mark">A/B 比较</span><div><strong>任意两个配方均可比较</strong><p>在同一模型与输入口径下直接比较两个配方，多字段同时变化会逐项列出；结果只表示预测差异，不代表因果效应。</p></div></div>
+            <div class="rule"><span class="rule-mark">跨文献</span><div><strong>不可直接比较</strong><p>不同文献的细胞系、检测方法与制备条件不同，配方库与配方对比不提供跨文献“优于”排序。</p></div></div>
+            <div class="rule"><span class="rule-mark">效力尺度</span><div><strong>不能读成绝对效力</strong><p>已有文献的效力基准不统一，不能据此说某配方的绝对效力，也不能直接比较不同文献的效力数字。</p></div></div>
+            <div class="rule"><span class="rule-mark">特征口径</span><div><strong>只用配方与工艺特征</strong><p>当前模型只使用设计期可提供的配方化学与工艺参数，不含文献编号、细胞系或检测方法；跨文献预测仍有限，不能当作因果或机制结论。</p></div></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card" id="faq">
+        <summary>
+          <span class="fold-no">B</span>
+          <div class="fold-title"><strong><span class="fold-icon">{{ icon('help', 15) }}</span>常见问题</strong><small>先配方评估还是配方库？为什么没有可信度百分比？</small></div>
+          <span class="fold-badge">4 条</span>
+        </summary>
+        <div class="fold-body">
+          <div class="faq-list">
+            <details open><summary>该用配方库还是配方评估找候选配方？</summary><p>先在配方评估只选脂质种类做探索性估计，再到配方库对照真实配方；需要批量排序时用候选筛选。配方库是参照，不是上手前提；结果均不能替代实验。</p></details>
+            <details><summary>为什么不能显示“预测可信度 87%”？</summary><p>4 项理化模型仅作探索性参考，6 项效力模型尚未达到正式预测标准，只作研究性估计；部分指标 R² 偏低或为负，跨文献泛化仍有限，且锚点不完整。四维证据分开展示，不合成无法校准的单一数字。</p></details>
+            <details><summary>能否一次比较多个变量？</summary><p>可以。每次 A/B 可以同时修改多个字段，变化项会逐项列出；结果只表示模型预测差异，不代表因果效应。</p></details>
+            <details><summary>单位怎么读？</summary><p>粒径 nm，PDI 无量纲，包封率 EE %，Zeta 电位 mV。粒径与 PDI 通常越小越好，EE 越大越好，Zeta 依体系背景判断，不生硬排序。</p></details>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <aside class="guide-side">
+      <div class="card feedback-card" id="feedback">
+        <div class="card-head"><div><h2 class="title-with-icon"><span class="title-icon tone-teal">{{ icon('message', 17) }}</span>反馈与问题报告</h2></div></div>
+        <p class="small">发现单位歧义、数据与原文不一致或页面问题，欢迎发邮件联系：</p>
+        <a class="btn btn-primary btn-sm feedback-mail" href="mailto:zhu_maohua@foxmail.com">{{ icon('send', 14) }}zhu_maohua@foxmail.com</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

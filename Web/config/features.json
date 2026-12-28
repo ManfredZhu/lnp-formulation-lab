@@ -1,0 +1,11 @@
+{
+  "explore": true,
+  "evaluate": true,
+  "evidence": true,
+  "screening": true,
+  "batch_prediction": false,
+  "advanced_comparison": true,
+  "multi_variable_ab": true,
+  "feedback": true,
+  "api": true
+}

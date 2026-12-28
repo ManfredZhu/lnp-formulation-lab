@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}三脂质组合 · Explore{% endblock %}
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">首页</a><span>/</span><a href="{{ url_for('explore.index') }}">配方库</a><span>/</span><span>三脂质组合</span></div>
+    <div class="page-head-row">
+      <div class="page-head-title">
+        <span class="page-head-icon tone-amber">{{ icon('grid', 22) }}</span>
+        <div>
+          <h1>三脂质组合</h1>
+          <p class="page-lead">按 ionizable × helper × PEG 脂质去重，查看当前数据覆盖的组合广度。当前共 <strong>{{ data.total }}</strong> 个组合。</p>
+        </div>
+      </div>
+      <form class="inline-search" method="get" action="{{ url_for('explore.combinations') }}">
+        {% if is_en %}<input type="hidden" name="lang" value="en">{% endif %}
+        <input type="search" name="q" value="{{ q }}" placeholder="筛选脂质名称…" aria-label="筛选组合">
+        <button class="btn btn-secondary btn-sm" type="submit">{{ icon('search', 14) }}筛选</button>
+      </form>
+    </div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="container">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Ionizable</th><th>Helper</th><th>PEG-lipid</th><th>常见甾醇</th><th class="num">配方数</th><th class="num">文献数</th><th>示例</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for item in data['items'] %}
+          <tr>
+            <td class="mono">{{ "%02d"|format(loop.index) }}</td>
+            <td><span class="lipid-pill lipid-ionizable"><i></i>{{ item.ionizable_lipid }}</span></td>
+            <td><span class="lipid-pill lipid-helper"><i></i>{{ item.helper_lipid }}</span></td>
+            <td><span class="lipid-pill lipid-peg"><i></i>{{ item.peg_lipid }}</span></td>
+            <td class="cell-meta">{{ item.sterols|join(', ') if item.sterols else '—' }}</td>
+            <td class="num">{{ item.n_formulas }}</td>
+            <td class="num">{{ item.n_references }}</td>
+            <td><a class="formula-link small" href="{{ url_for('explore.detail', formula_id=item.example_formula_id) }}">查看</a></td>
+            <td><a class="text-link link-icon small" href="{{ url_for('explore.index', ionizable=item.ionizable_lipid, helper=item.helper_lipid, peg=item.peg_lipid) }}">查看配方{{ icon('arrow-right', 13) }}</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

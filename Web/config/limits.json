@@ -1,0 +1,16 @@
+{
+  "rate_limit_per_minute": 180,
+  "predict_per_minute": 60,
+  "screening_per_minute": 12,
+  "feedback_per_minute": 10,
+  "max_request_body_bytes": 65536,
+  "max_candidates": 5000,
+  "max_candidate_identities": 12,
+  "task_timeout_seconds": 30,
+  "max_concurrent_tasks": 2,
+  "max_compare_formulations": 3,
+  "max_batch_rows": 100,
+  "max_sensitivity_fields": 9,
+  "composition_tolerance_pct": 5.0,
+  "cache_ttl_seconds": 3600
+}

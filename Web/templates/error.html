@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ title }} · LNP Formulation Lab{% endblock %}
+{% block content %}
+<section class="section error-page">
+  <div class="container narrow">
+    <span class="error-icon">{{ icon('alert', 24) }}</span>
+    <h1>{{ title }}</h1>
+    <p class="page-lead">{{ message }}</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('home') }}">{{ icon('arrow-left', 15) }}返回首页</a>
+      <a class="btn btn-secondary" href="{{ url_for('guide') }}">{{ icon('compass', 15) }}查看指南</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

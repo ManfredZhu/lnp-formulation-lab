@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Evaluate · LNP Formulation Lab{% endblock %}
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">首页</a><span>/</span><span>配方评估</span></div>
+    <div class="page-head-row page-head-row-art">
+      <div class="page-head-main">
+        <div class="page-head-title">
+          <span class="page-head-icon tone-green">{{ icon('sliders', 22) }}</span>
+          <div>
+            <h1>配方评估</h1>
+            <p class="page-lead">选脂质组成，生成 4 项理化探索性参考与 6 项效力研究性估计</p>
+          </div>
+        </div>
+        <div class="head-links">
+          <a class="text-link link-icon" href="{{ url_for('screening.index') }}">候选配方筛选{{ icon('arrow-right', 14) }}</a>
+        </div>
+      </div>
+      <div class="page-head-art" aria-hidden="true">
+        <img src="{{ url_for('static', filename='img/home-evaluate.svg') }}" alt="" width="440" height="264">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight evaluate-section">
+  <div class="container">
+    <form id="evaluate-form" class="evaluate-layout" autocomplete="off" novalidate>
+      <div class="evaluate-form-col">
+        <div class="card form-card">
+          <div class="card-head">
+            <div><h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('layers', 17) }}</span>脂质组成</h2></div>
+            <div class="card-head-actions">
+              <span class="badge badge-soft">至少 3 个组分</span>
+              <button class="text-btn link-icon" type="button" id="btn-reset">{{ icon('rotate', 14) }}重置为默认示例</button>
+            </div>
+          </div>
+
+          {% set slots = [
+            ('ionizable', 'Ionizable', '可电离脂质', 'Ionizable', 'lipid-ionizable', 'ionizable_lipid', 'ionizable_lipid_mol_pct'),
+            ('helper', 'Helper', '辅助脂质', 'Helper', 'lipid-helper', 'helper_lipid', 'helper_lipid_mol_pct'),
+            ('sterol', 'Sterol', '甾醇', 'Sterol', 'lipid-sterol', 'sterol', 'sterol_mol_pct'),
+            ('peg', 'PEG-lipid', 'PEG 脂质', 'PEG-lipid', 'lipid-peg', 'peg_lipid', 'peg_lipid_mol_pct'),
+            ('extra', 'Additional', '额外组分', 'Additional', 'lipid-extra', 'extra_lipid', 'extra_lipid_mol_pct')
+          ] %}
+          <fieldset class="form-section form-section-flush" aria-label="脂质组成">
+            <div class="lipid-input-list">
+              {% for key, en, zh, cls, color, name_field, pct_field in slots %}
+              <div class="lipid-input-row {{ color }}">
+                <div class="lipid-row-label"><span class="slot-dot"></span><div><strong>{{ zh }}</strong><small>{{ en }}{% if key == 'extra' %} · 第五个脂质组分（可选）{% endif %}</small></div></div>
+                <label class="field">
+                  <span class="field-label sr-only">{{ zh }}身份</span>
+                  <select data-field="{{ name_field }}" name="{{ name_field }}" data-slot="{{ key }}">
+                    <option value="">{{ '不添加' if key == 'extra' else '请选择脂质…' }}</option>
+                    {% for opt in options[cls] %}
+                    <option value="{{ opt.canonical_name }}" {% if defaults.get(name_field) == opt.canonical_name %}selected{% endif %}>{{ opt.canonical_name }}{% if opt.n_rows_slot %}（{% if cls == 'Additional' and opt.lipid_class != 'Additional' %}{{ {'Ionizable': '可电离脂质', 'Helper': '辅助脂质', 'Sterol': '甾醇', 'PEG-lipid': 'PEG 脂质'}.get(opt.lipid_class, opt.lipid_class) }} · {% endif %}{{ opt.n_rows_slot }} 条记录）{% endif %}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label class="field field-mol">
+                  <span class="field-label sr-only">{{ zh }} mol%</span>
+                  <span class="input-suffix">
+                    <input type="number" data-field="{{ pct_field }}" name="{{ pct_field }}" min="0" max="100" step="0.01" inputmode="decimal" value="{{ defaults.get(pct_field, '') }}" placeholder="{{ '不添加时忽略' if key == 'extra' else '0' }}"{% if key == 'extra' and not defaults.get(name_field) %} disabled{% endif %}>
+                    <span>%</span>
+                  </span>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="composition-meter" id="composition-sum" data-tolerance="5">
+              <div class="meter-row"><span>mol% 合计</span><strong id="composition-sum-value">—</strong><span class="meter-status" id="composition-sum-status"></span><button type="button" class="meter-normalize" id="btn-normalize-composition" hidden title="保持各脂质相对比例不变，缩放到合计 100%。点击后才会改动 mol% 输入框，不会自动提交评估。">按比例归一到 100%</button></div>
+              <div class="meter-track"><span id="composition-sum-bar" class="meter-fill"></span></div>
+              <p class="meter-hint">mol%超出范围（如额外组分 30% 叠加到 130%）可点“按比例归一到 100%”。</p>
+            </div>
+          </fieldset>
+        </div>
+
+        <details class="fold-card" id="optional-conditions">
+          <summary>
+            <span class="fold-no">02</span>
+            <div class="fold-title">
+              <strong><span class="fold-icon">{{ icon('tune', 15) }}</span>工艺条件</strong>
+              <small>可选调整；已填入默认工艺参数</small>
+            </div>
+            <span class="fold-badge">可选</span>
+          </summary>
+          <div class="fold-body">
+            <p class="fold-defaults">当前默认：N/P 6、缓冲 pH 4、流速比 3、总流速 12 mL/min、microfluidic (NanoAssemblr Ignite)</p>
+
+            <fieldset class="form-section">
+              <legend>工艺条件</legend>
+              <div class="form-grid form-grid-3">
+                <label class="field"><span class="field-label">N/P 比</span><input type="number" step="0.1" min="0" data-field="np_ratio" name="np_ratio" value="{{ defaults.np_ratio }}"></label>
+                <label class="field"><span class="field-label">水相缓冲 pH</span><input type="number" step="0.1" min="0" max="14" data-field="buffer_ph" name="buffer_ph" value="{{ defaults.buffer_ph }}"></label>
+                <label class="field"><span class="field-label">流速比 (FRR)</span><input type="number" step="0.1" min="0" data-field="flow_rate_ratio" name="flow_rate_ratio" value="{{ defaults.flow_rate_ratio }}"></label>
+                <label class="field"><span class="field-label">总流速 mL/min</span><input type="number" step="0.1" min="0" data-field="total_flow_rate" name="total_flow_rate" value="{{ defaults.total_flow_rate }}"></label>
+                <label class="field"><span class="field-label">总脂质浓度 mM（可选）</span><input type="number" step="0.1" min="0" data-field="total_lipid_conc_mm" name="total_lipid_conc_mm" placeholder="留空则自动补齐"></label>
+                <label class="field"><span class="field-label">混合方法</span><input type="text" data-field="mixing_method" name="mixing_method" value="{{ defaults.mixing_method }}" maxlength="200"></label>
+              </div>
+            </fieldset>
+          </div>
+        </details>
+
+      </div>
+
+      <aside class="evaluate-result-col">
+        <div class="card guide-card" id="guide-card">
+          <div class="card-head">
+            <div><h2 class="title-with-icon"><span class="title-icon tone-teal">{{ icon('compass', 17) }}</span>评估向导</h2></div>
+            <span class="badge badge-soft" id="guide-progress">第 1 步</span>
+          </div>
+          <ol class="stepper">
+            <li class="is-active" data-guide-step="1">
+              <span class="step-dot">1</span>
+              <div><strong>确认脂质组成</strong><small id="step1-hint">填写 3–5 种脂质，合计 100 ± 5%</small></div>
+              <span class="step-state" data-step-state>进行中</span>
+            </li>
+            <li data-guide-step="2" class="is-optional">
+              <span class="step-dot">2</span>
+              <div><strong>工艺条件</strong><small>已用默认值，可按需调整</small></div>
+              <button class="step-action" type="button" id="btn-toggle-optional">{{ icon('tune', 13) }}调整</button>
+            </li>
+            <li data-guide-step="3">
+              <span class="step-dot">3</span>
+              <div><strong>生成评估</strong><small id="step3-hint">组成合规后即可评估</small></div>
+              <span class="step-state" data-step-state>待开始</span>
+            </li>
+          </ol>
+
+          <div class="live-fp-block">
+            <div class="live-fp-head"><span>配方指纹</span><span class="live-fp-sum" id="live-fp-sum">—</span></div>
+            <div class="fp fp-lg" id="live-fp" aria-hidden="true">
+              <span class="fp-seg fp-ion" data-fp-seg="ionizable"></span>
+              <span class="fp-seg fp-helper" data-fp-seg="helper"></span>
+              <span class="fp-seg fp-sterol" data-fp-seg="sterol"></span>
+              <span class="fp-seg fp-peg" data-fp-seg="peg"></span>
+              <span class="fp-seg fp-extra" data-fp-seg="extra"></span>
+            </div>
+            <div class="fp-legend" id="live-fp-legend">
+              <span><i class="dot-ion"></i><b data-fp-name="ionizable">可电离</b><em data-fp-pct="ionizable">—</em></span>
+              <span><i class="dot-helper"></i><b data-fp-name="helper">辅助</b><em data-fp-pct="helper">—</em></span>
+              <span><i class="dot-sterol"></i><b data-fp-name="sterol">甾醇</b><em data-fp-pct="sterol">—</em></span>
+              <span><i class="dot-peg"></i><b data-fp-name="peg">PEG</b><em data-fp-pct="peg">—</em></span>
+              <span><i class="dot-extra"></i><b data-fp-name="extra">额外</b><em data-fp-pct="extra">—</em></span>
+            </div>
+          </div>
+
+          <div class="guide-scope" aria-label="评估输出范围">
+            <div><strong>4 项</strong><span>理化探索性参考</span></div>
+            <div><strong>6 项</strong><span>效力研究性估计</span></div>
+          </div>
+
+          <div class="guide-actions">
+            <button class="btn btn-primary btn-block" type="submit" id="btn-evaluate">{{ icon('sparkles', 16) }}评估理化 + 效力参考</button>
+            <p class="form-status" id="evaluate-form-status"></p>
+          </div>
+        </div>
+
+      </aside>
+    </form>
+
+    <div class="result-placeholder" id="result-placeholder">
+      <span class="placeholder-icon">{{ icon('chart', 24) }}</span>
+      <h2>结果会显示在这里</h2>
+      <p>点击“评估理化 + 效力参考”，这里显示 4 项理化探索性参考、适用域与 6 项效力研究性估计。</p>
+      <div class="result-placeholder-list" aria-hidden="true">
+        <span><i></i>粒径 nm</span><span><i></i>PDI</span><span><i></i>包封率 EE %</span><span><i></i>Zeta 电位 mV</span><span><i></i>效力研究性估计 × 6</span>
+      </div>
+    </div>
+
+    <div class="evaluate-output" id="evaluate-output">
+      <div class="card result-card" id="result-panel" hidden>
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('chart', 17) }}</span>评估结果</h2></div>
+          <span class="badge badge-warn">仅供参考</span>
+        </div>
+        <div class="stale-banner" id="result-stale" hidden>输入已修改：下方结果对应上一次输入，请重新评估。</div>
+        <div id="result-body"></div>
+        <div class="efficacy-block" id="efficacy-section" hidden>
+          <div id="efficacy-body" class="result-targets efficacy-grid"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-secondary btn-sm" type="button" id="btn-export-png" disabled>{{ icon('download', 14) }}导出图片</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="btn-share" disabled>{{ icon('link', 14) }}复制分享链接</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="btn-save-a" disabled>{{ icon('bookmark', 14) }}保存为 A</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-compare" disabled>{{ icon('compare', 14) }}当前作为 B 比较</button>
+        </div>
+        <p class="footnote">导出图片仅含本次输入与预测。</p>
+      </div>
+
+      <div class="card ab-card" id="ab-panel" hidden>
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-amber">{{ icon('compare', 17) }}</span><span>A/B 配方比较</span></h2></div>
+        </div>
+        <div id="ab-body"></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/evaluate.js') }}?v=34" defer></script>
+{% endblock %}

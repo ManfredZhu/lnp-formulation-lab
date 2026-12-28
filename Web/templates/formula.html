@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fingerprint, icon %}
+{% block title %}{{ data.display_name }} · Explore{% endblock %}
+{% block content %}
+{% set f = data.formula %}
+{% set c = data.composition %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">首页</a><span>/</span><a href="{{ url_for('explore.index') }}">配方库</a><span>/</span><span>配方详情</span></div>
+    <div class="page-head-row">
+      <div class="page-head-title">
+        <span class="page-head-icon tone-teal">{{ icon('flask', 22) }}</span>
+        <div>
+        <h1 class="break-word">{{ data.display_name }}</h1>
+        <div class="meta-line">
+          <span>{{ f.reference_short }}</span>
+          {% if f.arm_type == 'control' %}<span class="badge badge-warn">对照配方</span>{% else %}<span class="badge badge-soft">实验配方</span>{% endif %}
+          <span class="meta-quiet">{{ data.measurement_count }} 条测量记录</span>
+          {% if data.literature and data.literature.doi %}<a class="text-link" href="https://doi.org/{{ data.literature.doi }}" target="_blank" rel="noopener noreferrer">DOI：{{ data.literature.doi }}</a>{% endif %}
+        </div>
+        </div>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('explore.compare', ids=f.formula_id) }}">{{ icon('compare', 14) }}加入比较</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container detail-grid">
+    <div class="detail-main">
+      <div class="card detail-comp">
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('layers', 17) }}</span>脂质组成</h2></div>
+          <span class="badge badge-soft">Σ {{ c.mol_pct_sum if c.mol_pct_sum is not none else '—' }}%</span>
+        </div>
+        {{ fingerprint(c.ionizable_lipid_mol_pct, c.helper_lipid_mol_pct, c.sterol_mol_pct, c.peg_lipid_mol_pct, c.extra_lipid_mol_pct, 'fp-lg') }}
+        <div class="composition-cards">
+          <div class="comp-card comp-ionizable">
+            <span class="comp-label"><i></i>可电离脂质</span>
+            <strong>{{ c.ionizable_lipid if c.ionizable_lipid not in ('N.A.', '', none) else '—' }}</strong>
+            <span class="comp-pct">{{ c.ionizable_lipid_mol_pct if c.ionizable_lipid_mol_pct is not none else '—' }} mol%</span>
+          </div>
+          <div class="comp-card comp-helper">
+            <span class="comp-label"><i></i>辅助脂质</span>
+            <strong>{{ c.helper_lipid if c.helper_lipid not in ('N.A.', '', none) else '—' }}</strong>
+            <span class="comp-pct">{{ c.helper_lipid_mol_pct if c.helper_lipid_mol_pct is not none else '—' }} mol%</span>
+          </div>
+          <div class="comp-card comp-sterol">
+            <span class="comp-label"><i></i>甾醇</span>
+            <strong>{{ c.sterol if c.sterol not in ('N.A.', '', none) else '—' }}</strong>
+            <span class="comp-pct">{{ c.sterol_mol_pct if c.sterol_mol_pct is not none else '—' }} mol%</span>
+          </div>
+          <div class="comp-card comp-peg">
+            <span class="comp-label"><i></i>PEG 脂质</span>
+            <strong>{{ c.peg_lipid if c.peg_lipid not in ('N.A.', '', none) else '—' }}</strong>
+            <span class="comp-pct">{{ c.peg_lipid_mol_pct if c.peg_lipid_mol_pct is not none else '—' }} mol%</span>
+          </div>
+          {% if c.extra_lipid not in ('N.A.', '', none) %}
+          <div class="comp-card comp-extra">
+            <span class="comp-label"><i></i>额外组分</span>
+            <strong>{{ c.extra_lipid }}</strong>
+            <span class="comp-pct">{{ c.extra_lipid_mol_pct if c.extra_lipid_mol_pct is not none else '—' }} mol%</span>
+          </div>
+          {% endif %}
+        </div>
+        <details class="fold-inline fold-quiet ratio-fold">
+          <summary>查看原始比例文本</summary>
+          <p class="inline-note">{{ c.lipid_ratio_text or '—' }}。图形条仅作组成速览，精确值以上方 mol% 为准。</p>
+        </details>
+      </div>
+
+      <div class="card detail-process">
+        <div class="card-head"><div><h2 class="title-with-icon"><span class="title-icon tone-amber">{{ icon('tune', 17) }}</span>工艺与实验条件</h2></div></div>
+        <dl class="kv-grid">
+          <div><dt>递送途径</dt><dd class="formula-tags">{% for r in data.route_labels_display %}<span class="tag">{{ r }}</span>{% else %}—{% endfor %}</dd></div>
+          <div><dt>细胞系</dt><dd>{{ data.cell_lines|join('、') if data.cell_lines else '未报告' }}</dd></div>
+          <div><dt>N/P 比</dt><dd>{{ data.process.np_ratio if data.process.np_ratio is not none else '—' }}</dd></div>
+          <div><dt>缓冲 pH</dt><dd>{{ data.process.buffer_ph if data.process.buffer_ph is not none else '—' }}</dd></div>
+          <div><dt>混合方法</dt><dd>{{ data.process.mixing_method or '—' }}</dd></div>
+          <div><dt>流速比 / 总流速</dt><dd>{{ data.process.flow_rate_ratio if data.process.flow_rate_ratio is not none else '—' }} / {{ data.process.total_flow_rate if data.process.total_flow_rate is not none else '—' }}</dd></div>
+        </dl>
+        <details class="fold-inline">
+          <summary>查看其余条件与分子属性</summary>
+          <dl class="kv-grid kv-grid-more">
+            <div><dt>总脂质浓度 (mM)</dt><dd>{{ data.process.total_lipid_conc_mm if data.process.total_lipid_conc_mm is not none else '—' }}</dd></div>
+            <div><dt>mRNA 载荷</dt><dd>{{ data.process.mrna_payload or '—' }}</dd></div>
+            <div><dt>核苷修饰</dt><dd>{{ data.process.nucleoside_modification or '—' }}</dd></div>
+            <div><dt>水相 / 终溶液</dt><dd>{{ data.process.aqueous_solution or '—' }} → {{ data.process.final_solution or '—' }}</dd></div>
+            <div><dt>pKa / XLogP3-AA</dt><dd>{{ data.process.pka if data.process.pka is not none else '—' }} / {{ data.process.xlogp3_aa if data.process.xlogp3_aa is not none else '—' }}</dd></div>
+            <div><dt>MW / TPSA</dt><dd>{{ data.process.molecular_weight if data.process.molecular_weight is not none else '—' }} / {{ data.process.tpsa if data.process.tpsa is not none else '—' }}</dd></div>
+          </dl>
+        </details>
+      </div>
+
+      <div class="card detail-efficacy" id="efficacy-readouts">
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-amber">{{ icon('gauge', 17) }}</span>效力读数</h2></div>
+          {% if data.efficacy.groups %}<span class="badge badge-soft">{{ data.efficacy.n_readouts }} 条读数</span>{% endif %}
+        </div>
+        {% if data.efficacy.groups %}
+        <p class="inline-note">文献报告值；相对效力已换算为倍数与百分比（默认以篇内中位为 1×，方向已统一；参照组另行标注），不跨文献比较。</p>
+        <div class="efficacy-groups">
+          {% for g in data.efficacy.groups %}
+          <section class="efficacy-group">
+            <div class="efficacy-group-head">
+              <h3>{{ g.label }}<span class="meta-quiet">{{ g.rows|length }} 条</span>{% if g.direction_summary %}<span class="eff-direction">{{ g.direction_summary }}</span>{% endif %}</h3>
+              <p>{{ g.description }}</p>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table compact-table efficacy-table">
+                <thead>
+                  <tr>
+                    <th>读数 / 方法</th><th>模型与条件</th><th class="num">剂量 / 时间</th>
+                    <th>结果</th><th class="num">篇内相对效力</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in g.rows %}
+                  <tr>
+                    <td>
+                      <strong class="eff-title">{{ r.readout }}</strong>
+                      {% if r.assay %}<div class="cell-meta">{{ r.assay }}</div>{% endif %}
+                    </td>
+                    <td>{{ r.model }}{% if r.payload %}<div class="cell-meta">{{ r.payload }}</div>{% endif %}</td>
+                    <td class="num">
+                      {% if r.dose != '—' %}{{ r.dose }}{% endif %}
+                      {% if r.time != '—' %}<div class="cell-meta">{{ r.time }}</div>{% endif %}
+                      {% if r.dose == '—' and r.time == '—' %}—{% endif %}
+                    </td>
+                    <td>
+                      {% for it in r.results %}
+                      <div class="eff-result"><span class="eff-result-label">{{ it.label }}</span><strong>{{ it.value }}</strong></div>
+                      {% else %}—{% endfor %}
+                    </td>
+                    <td class="num">
+                      <strong class="eff-fold">{{ r.relative_fold }}</strong>
+                      {% if r.relative_percent %}<div class="cell-meta">{{ r.relative_percent }}</div>{% endif %}
+                      {% if r.show_relative_method %}<div class="cell-meta">{{ r.relative_method }}</div>{% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">该配方无有效力类读数（多为表征或对照）。</p>
+        {% endif %}
+      </div>
+
+      <div class="card detail-notes">
+        <div class="card-head"><div><h2 class="title-with-icon"><span class="title-icon tone-teal">{{ icon('info', 17) }}</span>数据说明</h2></div><span class="meta-quiet">{{ data.measurement_count }} 条测量记录</span></div>
+        {% set ns = namespace(extra=[], warn=false) %}
+        {% if data.insight.flags %}
+        <div class="formula-facts">
+          {% for f in data.insight.flags %}
+          {% if f.key in ('mol', 'rows') %}
+          <div class="fact-tile tone-{{ f.tone }}">
+            <div class="fact-head">{{ icon(f.icon, 15) }}<span>{% if f.key == 'rows' %}测量记录{% else %}{{ f.kicker }}{% endif %}</span></div>
+            <strong>{{ f.value }}</strong>
+            <small>{{ f.note }}</small>
+          </div>
+          {% else %}
+          {% set _ = ns.extra.append(f) %}
+          {% endif %}
+          {% if f.tone == 'warn' %}{% set ns.warn = true %}{% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if ns.warn %}
+        <p class="inline-note formula-warn-note">{{ icon('alert', 14) }} 部分数据存在偏离或来源冲突，详见下方数据说明。</p>
+        {% endif %}
+        {% if ns.extra or data.insight.points %}
+        <details class="fold-inline fold-quiet quality-notes">
+          <summary>查看数据说明{% if data.insight.points %}（{{ data.insight.points|length }} 条备注）{% endif %}</summary>
+          {% if ns.extra %}
+          <ul class="insight-list">
+            {% for f in ns.extra %}<li><strong>{{ f.kicker }}：</strong>{{ f.value }}{% if f.note %}（{{ f.note }}）{% endif %}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          {% if data.insight.points %}
+          <ul class="insight-list">
+            {% for p in data.insight.points %}<li>{{ p }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </details>
+        {% endif %}
+        <details class="fold-section">
+          <summary><span>全部测量记录（{{ data.measurement_count }} 条）</span><small>逐条查看文献报告值（含理化与各类效力读数）；统计独立单位是研究 / 条件</small></summary>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>读数类型</th><th>模型 / 载荷</th><th class="num">剂量 / 时间</th><th>读数结果</th>
+                  <th class="num">相对效力（倍数）</th><th class="num">粒径 nm</th><th class="num">PDI</th>
+                  <th class="num">EE %</th><th class="num">Zeta mV</th><th>备注</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in data.efficacy.raw_rows %}
+                <tr>
+                  <td>{{ m.family_label }}</td>
+                  <td>{{ m.model }}{% if m.payload %}<div class="cell-meta">{{ m.payload }}</div>{% endif %}</td>
+                  <td class="num">
+                    {% if m.dose != '—' %}{{ m.dose }}{% endif %}
+                    {% if m.time != '—' %}<div class="cell-meta">{{ m.time }}</div>{% endif %}
+                    {% if m.dose == '—' and m.time == '—' %}—{% endif %}
+                  </td>
+                  <td>{% for it in m.results %}<div class="raw-result"><span>{{ it.label }}</span> {{ it.value }}</div>{% else %}—{% endfor %}</td>
+                  <td class="num">
+                    <strong class="eff-fold">{{ m.relative_fold }}</strong>
+                    {% if m.relative_percent %}<div class="cell-meta">{{ m.relative_percent }}</div>{% endif %}
+                    {% if m.show_relative_method %}<div class="cell-meta">{{ m.relative_method }}</div>{% endif %}
+                  </td>
+                  <td class="num">{{ m.size_nm }}</td>
+                  <td class="num">{{ m.pdi }}</td>
+                  <td class="num">{{ m.ee_pct }}</td>
+                  <td class="num">{{ m.zeta_potential_mv }}</td>
+                  <td class="cell-note">{{ m.notes|tr_note|clean_note or '' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="footnote">RLU / 相对效力为篇内相对尺度，不跨文献比较；相对效力以篇内中位或参照组为 1×，列出倍数与相对百分比。</p>
+        </details>
+      </div>
+    </div>
+
+    <aside class="detail-side">
+      <div class="card detail-summary">
+        <div class="card-head"><div><h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('chart', 17) }}</span>实测汇总</h2></div></div>
+        <div class="phys-tiles">
+          <div class="phys-tile"><span class="phys-label">{{ icon('ruler', 14) }}粒径</span><strong>{{ "%.1f"|format(data.physchem.size_nm) if data.physchem.size_nm is not none else '—' }}</strong><small>nm，n={{ data.physchem.size_nm_n if data.physchem.size_nm_n is not none else '—' }}</small></div>
+          <div class="phys-tile"><span class="phys-label">{{ icon('scatter', 14) }}PDI</span><strong>{{ "%.3f"|format(data.physchem.pdi) if data.physchem.pdi is not none else '—' }}</strong><small>无量纲，n={{ data.physchem.pdi_n if data.physchem.pdi_n is not none else '—' }}</small></div>
+          <div class="phys-tile"><span class="phys-label">{{ icon('package', 14) }}包封率</span><strong>{{ "%.1f"|format(data.physchem.ee_pct) if data.physchem.ee_pct is not none else '—' }}</strong><small>%，n={{ data.physchem.ee_pct_n if data.physchem.ee_pct_n is not none else '—' }}</small></div>
+          <div class="phys-tile"><span class="phys-label">{{ icon('zap', 14) }}Zeta 电位</span><strong>{{ "%.2f"|format(data.physchem.zeta_potential_mv) if data.physchem.zeta_potential_mv is not none else '—' }}</strong><small>mV，n={{ data.physchem.zeta_potential_mv_n if data.physchem.zeta_potential_mv_n is not none else '—' }}</small></div>
+        </div>
+        <p class="inline-note">文献报告汇总值，非平台预测。</p>
+      </div>
+
+      <div class="card boundary-mini detail-tips">
+        <div class="card-head"><div><h2 class="title-with-icon"><span class="title-icon tone-violet">{{ icon('help', 17) }}</span>解读提示</h2></div></div>
+        <div class="method-list">
+          <div class="method-row">
+            <span class="method-icon">{{ icon('particle', 15) }}</span>
+            <div><span>粒径 / PDI 方法</span><strong>{{ data.formula.size_method or '未报告' }}</strong></div>
+          </div>
+          <div class="method-row">
+            <span class="method-icon">{{ icon('package', 15) }}</span>
+            <div><span>包封率方法</span><strong>{{ data.formula.ee_method or '未报告' }}</strong></div>
+          </div>
+        </div>
+        <p class="inline-note">跨文献比较前先核对方法与条件。</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

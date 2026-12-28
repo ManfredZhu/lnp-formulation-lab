@@ -1,0 +1,568 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, readiness_label %}
+{% set algo_names = {"random_forest": "随机森林（Random Forest）", "knn": "K 近邻（KNN）"} %}
+{% macro chart_exports(chart_id) -%}
+<div class="chart-tools">
+  <button class="btn btn-secondary btn-sm" type="button" data-export-png="{{ chart_id }}" disabled>导出图片</button>
+  <button class="btn btn-secondary btn-sm" type="button" data-export-csv="{{ chart_id }}" disabled>导出 CSV</button>
+</div>
+{%- endmacro %}
+{% block title %}Evidence · LNP Formulation Lab{% endblock %}
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">首页</a><span>/</span><span>证据与边界</span></div>
+    <div class="page-head-row page-head-row-art">
+      <div class="page-head-main">
+        <div class="page-head-title">
+          <span class="page-head-icon tone-amber">{{ icon('shield', 22) }}</span>
+          <div>
+            <h1>证据与边界</h1>
+            <p class="page-lead">先看结论，细节按需展开。</p>
+          </div>
+        </div>
+        <div class="head-links">
+          <a class="text-link link-icon" href="{{ url_for('guide') }}#scientific">{{ icon('help', 14) }}如何解读</a>
+        </div>
+      </div>
+      <div class="page-head-art" aria-hidden="true">
+        <img src="{{ url_for('static', filename='img/home-evidence.svg') }}" alt="" width="440" height="264">
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Evidence 分区" data-evidence-tabs>
+      <button class="tab is-active" type="button" role="tab" aria-selected="true" data-evidence-tab="overview">{{ icon('check-circle', 15) }}<span>核心结论</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-evidence-tab="data">{{ icon('table', 15) }}<span>数据与目标</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-evidence-tab="models">{{ icon('chart', 15) }}<span>模型表现</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-evidence-tab="algorithms">{{ icon('trophy', 15) }}<span>算法对比</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-evidence-tab="literature">{{ icon('book', 15) }}<span>文献观察</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container evidence-stack">
+    <div class="tab-panel is-active" data-evidence-panel="overview" role="tabpanel">
+      <div class="verdict-grid">
+        <div class="verdict">
+          <span class="verdict-kicker"><span class="verdict-icon tone-green">{{ icon('target', 15) }}</span>当前可生成</span>
+          <strong>{{ ev.models|length }} + {{ ev.exploratory_models|length }}<small> 项估计</small></strong>
+          <p>{{ ev.models|length }} 项理化探索性参考；{{ ev.exploratory_models|length }} 项效力研究性估计，均仅供参考。</p>
+        </div>
+        <div class="verdict">
+          <span class="verdict-kicker"><span class="verdict-icon tone-teal">{{ icon('database', 15) }}</span>数据规模</span>
+          <div class="verdict-stat-row">
+            <div class="verdict-stat"><span class="stat-icon tone-teal">{{ icon('layers', 15) }}</span><span class="verdict-stat-value">{{ ev.dataset_manifest.n_formulations }}</span><span class="verdict-stat-label">独立配方</span></div>
+            <div class="verdict-stat"><span class="stat-icon tone-amber">{{ icon('molecule', 15) }}</span><span class="verdict-stat-value">{{ ev.dataset_manifest.n_tri_lipid_combinations }}</span><span class="verdict-stat-label">三脂质组合</span></div>
+            <div class="verdict-stat"><span class="stat-icon tone-violet">{{ icon('rows', 15) }}</span><span class="verdict-stat-value">{{ "{:,}".format(ev.dataset_manifest.n_rows) }}</span><span class="verdict-stat-label">测量记录</span></div>
+          </div>
+        </div>
+        <div class="verdict">
+          <span class="verdict-kicker"><span class="verdict-icon tone-amber">{{ icon('scale', 15) }}</span>跨文献比较</span>
+          <strong>不可比</strong>
+          <p>制备条件与检测方法不同，不能读成绝对效力。</p>
+        </div>
+      </div>
+
+      <div class="evidence-lead">
+        <p><span class="inline-icon">{{ icon('check-circle', 15) }}</span><strong>结论：</strong>适合整理文献与形成假设；不作定量结论或“最佳配方”。</p>
+        <div class="inline-links">
+          <button class="text-link" type="button" data-evidence-goto="data">查看数据与目标</button>
+          <button class="text-link" type="button" data-evidence-goto="models">查看模型表现</button>
+        </div>
+      </div>
+
+      <div class="evidence-section" id="boundaries">
+        <div class="section-head section-head-tight">
+          <div><h2>科学边界</h2></div>
+          <p class="section-intro">六条边界，按需展开。</p>
+        </div>
+        <div class="boundary-grid-cards">
+          <div class="boundary-card">
+            <div class="boundary-card-head"><span class="boundary-icon">{{ icon('anchor', 17) }}</span><h3>锚点覆盖不足</h3></div>
+            <p>多数文献无跨篇锚点，不比较绝对效力。</p>
+          </div>
+          <div class="boundary-card">
+            <div class="boundary-card-head"><span class="boundary-icon">{{ icon('compare', 17) }}</span><h3>跨文献不可直接比较</h3></div>
+            <p>方法、条件、细胞系不同；只展示报告值。</p>
+          </div>
+          <div class="boundary-card">
+            <div class="boundary-card-head"><span class="boundary-icon">{{ icon('layers', 17) }}</span><h3>只用配方与工艺特征</h3></div>
+            <p>当前模型不含文献编号、细胞系或检测方法；跨文献预测仍有限，不能当作因果结论。</p>
+          </div>
+          <div class="boundary-card">
+            <div class="boundary-card-head"><span class="boundary-icon">{{ icon('alert', 17) }}</span><h3>预测与效力均仅供参考</h3></div>
+            <p>4 项理化均仅作探索性参考（Zeta 信号较弱）；6 项效力尚未达到正式预测标准，只作研究性估计。均不作定量结论。</p>
+          </div>
+          <div class="boundary-card">
+            <div class="boundary-card-head"><span class="boundary-icon">{{ icon('shuffle', 17) }}</span><h3>只用分组交叉验证</h3></div>
+            <p>只用 GroupKFold，避免文献记忆。</p>
+          </div>
+          <div class="boundary-card">
+            <div class="boundary-card-head"><span class="boundary-icon">{{ icon('gauge', 17) }}</span><h3>不合成可信度分数</h3></div>
+            <p>四维证据独立展示，不合成综合评分。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-evidence-panel="data" role="tabpanel" hidden>
+      <div class="card" id="overview">
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-teal">{{ icon('database', 17) }}</span><span>数据概览<span class="meta-quiet">来自已发表文献的 LNP 配方与实测结果</span></span></h2></div>
+        </div>
+        <div class="metric-grid metric-grid-2">
+          <div class="metric"><span class="metric-value">{{ ev.dataset_manifest.n_experimental_formulations }}</span><span class="metric-label">{{ icon('flask', 13) }}实验配方</span></div>
+          <div class="metric"><span class="metric-value">{{ ev.dataset_manifest.n_control_formulations }}</span><span class="metric-label">{{ icon('scale', 13) }}对照配方</span></div>
+        </div>
+        <div class="evidence-two-col">
+          <div>
+            <h3>预期用途</h3>
+            <p>整理文献配方与测量结果，辅助候选排序；不替代实验表征。</p>
+            <h3>不适用</h3>
+            <ul class="plain-list">{% for x in ev.dataset_card.not_intended_for %}<li>{{ x }}</li>{% endfor %}</ul>
+          </div>
+          <div>
+            <h3>数据来源与许可</h3>
+            <p>{{ ev.dataset_card.license_and_redistribution }}</p>
+            <div class="callout callout-warn callout-tight">
+              <strong>解读提醒</strong>
+              <p>不同文献的制备、细胞系与检测方法不同，跨文献数值不可直接比较。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="targets">
+        <div class="card-head">
+          <div><h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('target', 17) }}</span><span>可评估目标<span class="meta-quiet">{{ ev.models|length }} 项理化 · {{ ev.exploratory_models|length }} 项效力研究性估计</span></span></h2></div>
+          <span class="badge badge-soft">共 {{ ev.targets|length }} 个</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>目标</th><th>单位</th><th>状态</th><th>说明</th></tr></thead>
+            <tbody>
+              {% set efficacy_keys = ['rlu:in_vitro', 'rlu:im', 'rlu:iv', 'family:silencing', 'family:functional'] %}
+              {% for t in ev.targets %}
+              {% set is_est = t.target_key in efficacy_keys %}
+              <tr>
+                <td><strong>{{ t.label }}</strong></td>
+                <td>{{ t.unit }}</td>
+                <td>
+                  {% if t.target_key == 'rlu:sc' %}
+                  <span class="badge badge-muted">仅文献观察</span>
+                  {% elif is_est %}
+                  <span class="badge badge-warn">研究性估计 · 仅供参考</span>
+                  {% else %}
+                  <span class="badge {% if t.readiness == 'Ready' %}badge-ok{% elif t.readiness == 'Limited' %}badge-warn{% else %}badge-muted{% endif %}">{{ readiness_label(t.target_key, t.readiness) }}</span>
+                  {% endif %}
+                </td>
+                <td class="cell-note">
+                  {% if t.target_key == 'rlu:sc' %}
+                  皮下注射数据不足，暂不做模型；仅在文献观察中展示。
+                  {% elif is_est %}
+                  {% if t.target_key == 'family:functional' %}已有体液免疫与细胞免疫两项研究性估计；{% else %}已有探索性模型（见「模型表现」与「算法对比」）；{% endif %}未达正式预测标准，仅用于探索排序。
+                  {% else %}
+                  {{ t.readiness_reason }}
+                  {% endif %}
+                </td>
+              </tr>
+              <tr class="detail-subrow">
+                <td colspan="4">
+                  <details>
+                    <summary>查看定义与限制</summary>
+                    <p><strong>定义：</strong>{{ t.definition }}</p>
+                    <p><strong>限制：</strong>{{ t.limitations|join(' ') }}</p>
+                  </details>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-evidence-panel="models" role="tabpanel" hidden>
+      <div class="card" id="models">
+        <div class="card-head">
+          <div>
+            <h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('chart', 17) }}</span><span>模型表现<span class="meta-quiet">当前线上理化模型 4 个 · 效力研究性估计 6 个</span></span></h2>
+          </div>
+          <span class="badge badge-warn">仅作探索性参考</span>
+        </div>
+        <p class="section-intro">理化四项为线上探索性模型（粒径 / PDI：KNN；包封率 / Zeta：随机森林）；效力六项为各目标研究性估计，仅供参考。</p>
+        <div class="tab-crosslink">
+          <span>其他算法表现</span>
+          <button class="text-link" type="button" data-evidence-goto="algorithms">去「算法对比」</button>
+        </div>
+        <div class="model-section-head">
+          <h3>{{ icon('ruler', 15) }}理化模型</h3>
+          <span class="meta-quiet">线上正式 · 4 项 · 分组 5 折 CV</span>
+        </div>
+        <div class="model-cards">
+          {% set model_icons = {"phys:size_nm": ("ruler", "tone-green"), "phys:pdi": ("scatter", "tone-teal"), "phys:ee_pct": ("package", "tone-amber"), "phys:zeta_potential_mv": ("zap", "tone-violet")} %}
+          {% for m in ev.models %}
+          {% set mi = model_icons.get(m.target_key, ("particle", "tone-green")) %}
+          <div class="model-card">
+            <div class="model-head">
+              <div class="model-head-main">
+                <span class="model-icon {{ mi[1] }}">{{ icon(mi[0], 18) }}</span>
+                <div>
+                  <h3>{{ m.label }} <small>{{ m.unit }}</small></h3>
+                  <p class="model-algo">当前算法：{{ algo_names.get(m.algorithm, m.algorithm) }}</p>
+                </div>
+              </div>
+              <span class="badge badge-warn">{{ readiness_label(m.target_key, m.status) }}</span>
+            </div>
+            <div class="model-metrics">
+              <div><span>R²</span><strong>{{ m.metrics.r2 }}</strong></div>
+              <div><span>RMSE</span><strong>{{ m.metrics.rmse }}</strong></div>
+              <div><span>MAE</span><strong>{{ m.metrics.mae }}</strong></div>
+              <div><span>n</span><strong>{{ m.metrics.n }}</strong></div>
+            </div>
+            <div class="oof-chart-actions">{{ chart_exports("oof-chart-" ~ loop.index) }}</div>
+            <div class="oof-chart" id="oof-chart-{{ loop.index }}" data-oof-target="{{ m.target_key }}" aria-label="{{ m.label }} OOF 图"></div>
+            <details>
+              <summary>查看模型限制</summary>
+              <p>配方级设计特征 · GroupKFold 5 折 CV；仅作探索性参考。</p>
+              <ul class="plain-list">
+                {% for lim in (ev.targets|selectattr('target_key','equalto',m.target_key)|map(attribute='limitations')|first) %}
+                <li>{{ lim }}</li>
+                {% endfor %}
+              </ul>
+            </details>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="model-section-head model-section-gap">
+          <h3>{{ icon('flask', 15) }}效力研究性估计</h3>
+          <span class="meta-quiet">各目标当前最佳探索模型 · 6 项 · 仅供参考</span>
+        </div>
+        <div class="model-cards">
+          {% set exp_icons = {"rlu:in_vitro": ("flask", "tone-green"), "rlu:im": ("route", "tone-teal"), "rlu:iv": ("zap", "tone-violet"), "family:silencing": ("target", "tone-amber"), "family:functional#humoral": ("shield", "tone-teal"), "family:functional#cellular": ("layers", "tone-green")} %}
+          {% for m in ev.exploratory_models %}
+          {% set mi = exp_icons.get(m.target_key, ("flask", "tone-green")) %}
+          <div class="model-card">
+            <div class="model-head">
+              <div class="model-head-main">
+                <span class="model-icon {{ mi[1] }}">{{ icon(mi[0], 18) }}</span>
+                <div>
+                  <h3>{{ m.label }} <small>{{ m.unit }}</small></h3>
+                  <p class="model-algo">当前最佳探索算法：{{ m.algorithm_name or algo_names.get(m.algorithm, m.algorithm) }}</p>
+                  <p class="model-meta-line">{{ m.metrics.n }} 个配方 · {{ m.metrics.n_papers }} 篇文献{% if m.uses_phys_context %} · 含理化上下文{% endif %}</p>
+                </div>
+              </div>
+              <span class="badge badge-warn">研究性 · 仅供参考</span>
+            </div>
+            <div class="model-metrics">
+              <div><span>R²</span><strong>{{ m.metrics.r2 }}</strong></div>
+              <div><span>RMSE</span><strong>{{ m.metrics.rmse }}</strong></div>
+              <div><span>MAE</span><strong>{{ m.metrics.mae }}</strong></div>
+              <div><span>n</span><strong>{{ m.metrics.n }}</strong></div>
+            </div>
+            <div class="oof-chart-actions">{{ chart_exports("exp-oof-chart-" ~ loop.index) }}</div>
+            <div class="oof-chart" id="exp-oof-chart-{{ loop.index }}" data-oof-target="{{ m.target_key }}" data-oof-kind="exploratory" aria-label="{{ m.label }} OOF 图"></div>
+            <details>
+              <summary>查看模型边界</summary>
+              <ul class="plain-list">
+                {% for w in m.warnings %}<li>{{ w }}</li>{% else %}<li>研究性估计，仅供参考，不参与正式预测。</li>{% endfor %}
+              </ul>
+            </details>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-evidence-panel="algorithms" role="tabpanel" hidden>
+      <div class="card comparison-head-card">
+        <div class="card-head">
+          <div>
+            <h2 class="title-with-icon"><span class="title-icon tone-amber">{{ icon('trophy', 17) }}</span><span>算法对比<span class="meta-quiet">候选算法离线横向比较 · 不参与线上预测</span></span></h2>
+          </div>
+          <span class="badge badge-soft">探索口径</span>
+        </div>
+        <p class="section-intro">同目标、同特征池、同折划分；不替换正式模型。</p>
+        <div class="tab-crosslink">
+          <span>网页实际模型</span>
+          <button class="text-link" type="button" data-evidence-goto="models">去「模型表现」</button>
+        </div>
+        <div class="comparison-controls">
+          <div class="comparison-control-group">
+            <span class="comparison-control-label">目标</span>
+            <div class="comparison-pills" id="comparison-targets" role="tablist" aria-label="选择目标"></div>
+          </div>
+          <div class="comparison-control-group">
+            <span class="comparison-control-label">任务</span>
+            <div class="comparison-pills" id="comparison-tasks" role="tablist" aria-label="选择任务"></div>
+          </div>
+        </div>
+        <div class="comparison-meta" id="comparison-meta"></div>
+        <div class="comparison-note">
+          <p><strong>口径提醒：</strong>统一特征池与正式 B 组不能直接横比；排名随折波动；分类中位数分界仅用于探索。</p>
+        </div>
+      </div>
+
+      <div class="card comparison-empty" id="comparison-empty" hidden>
+        <p class="muted">暂无算法对比结果。</p>
+      </div>
+
+      <div id="comparison-content" hidden>
+        <div class="comparison-kpi-grid" id="comparison-kpis"></div>
+
+        <div class="comparison-chart-grid">
+          <div class="chart-card chart-card-wide">
+            <div class="chart-card-head">
+              <div><div class="chart-title"><span class="chart-title-icon tone-green">{{ icon('bar-chart', 15) }}</span><h3 id="comparison-primary-title">主指标排名</h3></div><span class="meta-quiet" id="comparison-primary-sub"></span></div>
+              <div class="chart-card-actions">{{ chart_exports("comparison-primary-chart") }}</div>
+            </div>
+            <div id="comparison-primary-chart" class="comparison-chart"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div><div class="chart-title"><span class="chart-title-icon tone-teal">{{ icon('layers', 15) }}</span><h3>逐折稳定性</h3></div><span class="meta-quiet" id="comparison-fold-sub">每折主指标分布，分布越集中越稳定</span></div>
+              <div class="chart-card-actions">{{ chart_exports("comparison-fold-chart") }}</div>
+            </div>
+            <div id="comparison-fold-chart" class="comparison-chart"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div><div class="chart-title"><span class="chart-title-icon tone-green">{{ icon('grid', 15) }}</span><h3 id="comparison-secondary-title">多指标对比</h3></div><span class="meta-quiet" id="comparison-secondary-sub"></span></div>
+              <div class="chart-card-actions">{{ chart_exports("comparison-secondary-chart") }}</div>
+            </div>
+            <div id="comparison-secondary-chart" class="comparison-chart"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div><div class="chart-title"><span class="chart-title-icon tone-amber">{{ icon('gauge', 15) }}</span><h3 id="comparison-third-title">误差指标对比</h3></div><span class="meta-quiet" id="comparison-third-sub"></span></div>
+              <div class="chart-card-actions">{{ chart_exports("comparison-third-chart") }}</div>
+            </div>
+            <div id="comparison-third-chart" class="comparison-chart"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div><div class="chart-title"><span class="chart-title-icon tone-violet">{{ icon('scatter', 15) }}</span><h3 id="comparison-bubble-title">指标关系</h3></div><span class="meta-quiet" id="comparison-bubble-sub"></span></div>
+              <div class="chart-card-actions">{{ chart_exports("comparison-bubble-chart") }}</div>
+            </div>
+            <div id="comparison-bubble-chart" class="comparison-chart"></div>
+          </div>
+
+          <div class="chart-card chart-card-wide" id="comparison-curves-card" hidden>
+            <div class="chart-card-head">
+              <div><div class="chart-title"><span class="chart-title-icon tone-green">{{ icon('chart', 15) }}</span><h3 id="comparison-curves-title">多算法 ROC / PR 曲线</h3></div><span class="meta-quiet" id="comparison-curves-sub">全部算法的 OOF 曲线叠加；悬停下方算法名称可加粗高亮对应曲线</span></div>
+              <div class="chart-card-actions">
+                <div class="comparison-pills comparison-curve-tabs" id="comparison-curve-tabs" role="tablist" aria-label="曲线类型">
+                  <button type="button" class="comparison-pill is-active" data-curve-mode="roc" role="tab" aria-selected="true">ROC</button>
+                  <button type="button" class="comparison-pill" data-curve-mode="pr" role="tab" aria-selected="false">PR</button>
+                </div>
+                {{ chart_exports("comparison-curves-chart") }}
+              </div>
+            </div>
+            <div id="comparison-curves-chart" class="comparison-chart comparison-chart-tall"></div>
+          </div>
+        </div>
+
+        <div class="card comparison-table-card">
+          <div class="card-head">
+            <div><h2 class="title-with-icon"><span class="title-icon tone-teal">{{ icon('table', 17) }}</span><span><span id="comparison-table-title">算法指标明细</span><span class="meta-quiet" id="comparison-table-sub"></span></span></h2></div>
+            <button class="btn btn-secondary btn-sm" type="button" id="comparison-table-oof-btn">查看当前算法详情</button>
+          </div>
+          <div class="table-wrap comparison-table-wrap">
+            <table class="data-table comparison-table" id="comparison-table"></table>
+          </div>
+          <div class="comparison-failed" id="comparison-failed" hidden></div>
+        </div>
+
+        <div class="card comparison-detail-card" id="comparison-detail-card">
+          <div class="card-head">
+            <div><h2 class="title-with-icon"><span class="title-icon tone-amber">{{ icon('trophy', 17) }}</span><span><span id="comparison-detail-title">当前算法详情</span><span class="meta-quiet" id="comparison-detail-sub">点击上方任意算法行，或在此切换算法</span></span></h2></div>
+            <div class="chart-card-actions">
+              <select class="comparison-select" id="comparison-algo-select" aria-label="选择算法查看详情"></select>
+            </div>
+          </div>
+          <div id="comparison-detail-metrics" class="comparison-detail-metrics"></div>
+          <div class="comparison-chart-grid comparison-detail-grid">
+            <div class="chart-card chart-card-wide" id="comparison-fi-card">
+              <div class="chart-card-head">
+                <div><div class="chart-title"><span class="chart-title-icon tone-green">{{ icon('layers', 15) }}</span><h3>特征域重要性</h3></div><span class="meta-quiet" id="comparison-fi-sub"></span></div>
+                <div class="chart-card-actions">{{ chart_exports("comparison-fi-chart") }}</div>
+              </div>
+              <p class="meta-quiet comparison-fi-note">按生物学角色归并；反映该模型的预测依赖，不等同于生物学因果；额外组分样本少，其重要性仅作观察。</p>
+              <div id="comparison-fi-chart" class="comparison-chart"></div>
+              <details class="comparison-fi-details">
+                <summary>查看单个特征</summary>
+                <div id="comparison-fi-features-chart" class="comparison-chart"></div>
+              </details>
+            </div>
+
+            <div class="chart-card" id="comparison-oof-card">
+              <div class="chart-card-head">
+                <div><div class="chart-title"><span class="chart-title-icon tone-teal">{{ icon('scatter', 15) }}</span><h3 id="comparison-oof-title">OOF 诊断</h3></div><span class="meta-quiet" id="comparison-oof-sub"></span></div>
+                <div class="chart-card-actions">{{ chart_exports("comparison-oof-chart") }}</div>
+              </div>
+              <div id="comparison-oof-chart" class="comparison-chart comparison-chart-tall"></div>
+            </div>
+
+            <div class="chart-card" id="comparison-pr-card" hidden>
+              <div class="chart-card-head">
+                <div><div class="chart-title"><span class="chart-title-icon tone-teal">{{ icon('chart', 15) }}</span><h3 id="comparison-pr-title">PR 曲线</h3></div><span class="meta-quiet" id="comparison-pr-sub"></span></div>
+                <div class="chart-card-actions">{{ chart_exports("comparison-pr-chart") }}</div>
+              </div>
+              <div id="comparison-pr-chart" class="comparison-chart comparison-chart-tall"></div>
+            </div>
+
+            <div class="chart-card" id="comparison-confusion-card" hidden>
+              <div class="chart-card-head">
+                <div><div class="chart-title"><span class="chart-title-icon tone-amber">{{ icon('grid', 15) }}</span><h3>混淆矩阵</h3></div><span class="meta-quiet" id="comparison-confusion-sub">按测试折 OOF 预测类别统计</span></div>
+                <div class="chart-card-actions">{{ chart_exports("comparison-confusion-chart") }}</div>
+              </div>
+              <div id="comparison-confusion-chart" class="comparison-chart"></div>
+            </div>
+
+            <div class="chart-card" id="comparison-residual-card" hidden>
+              <div class="chart-card-head">
+                <div><div class="chart-title"><span class="chart-title-icon tone-violet">{{ icon('readout', 15) }}</span><h3>残差分布</h3></div><span class="meta-quiet" id="comparison-residual-sub"></span></div>
+                <div class="chart-card-actions">{{ chart_exports("comparison-residual-chart") }}</div>
+              </div>
+              <div id="comparison-residual-chart" class="comparison-chart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-evidence-panel="literature" role="tabpanel" hidden>
+      {% if lit %}
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="title-with-icon"><span class="title-icon tone-teal">{{ icon('book', 17) }}</span><span>文献观察<span class="meta-quiet">样本量不足的目标 · 不做模型</span></span></h2>
+          </div>
+          <span class="badge badge-soft">仅篇内趋势</span>
+        </div>
+        <p class="section-intro section-intro-wide">只展示同一篇文献内的相对趋势与案例，不做跨文献汇总，也不生成<span class="nowrap">预测</span>。</p>
+        <div class="tab-crosslink">
+          <span>已训练 6 个效力目标（体外表达 / 肌注 / 静脉 / 体外沉默 / 体液免疫 / 细胞免疫）</span>
+          <button class="text-link" type="button" data-evidence-goto="algorithms">去「算法对比」</button>
+        </div>
+      </div>
+
+      {% set sc = lit.sections.sc %}
+      <div class="card lit-section">
+        <div class="card-head">
+          <div>
+            <h2 class="title-with-icon"><span class="title-icon tone-green">{{ icon('particle', 17) }}</span><span>{{ sc.label }}<span class="meta-quiet">{{ sc.metrics.n_papers }} 篇文献 · 仅篇内排序</span></span></h2>
+          </div>
+          <span class="badge badge-warn">{{ sc.badge }}</span>
+        </div>
+        <div class="lit-metrics">
+          <span><strong>{{ sc.metrics.n_papers }}</strong> 篇文献</span>
+          <span><strong>{{ sc.metrics.n_formula_records }}</strong> 个配方记录</span>
+          <span><strong>{{ sc.metrics.n_readouts }}</strong> 条读数</span>
+        </div>
+        <p class="lit-summary">{{ sc.summary }}</p>
+        <ul class="lit-trends">{% for t in sc.trends %}<li>{{ t }}</li>{% endfor %}</ul>
+        <div class="lit-paper-grid">
+          {% for p in sc.papers %}
+          <div class="lit-paper">
+            <div class="lit-paper-head">
+              <strong>{{ p.short }}</strong>
+              <span class="meta-quiet">{{ p.n_formulas }} 个配方记录 · {{ p.n_rows }} 条读数{% if p.dose_ug is not none %} · {{ "%g"|format(p.dose_ug) }} µg{% endif %}{% if p.timepoints %} · {{ p.timepoints|map('string')|join('/') }} h{% endif %}</span>
+            </div>
+            <div class="lit-bars">
+              {% for v in p['values'] %}
+              <div class="lit-bar-row{% if v.highlight %} is-highlight{% endif %}">
+                <span class="lit-bar-label" title="{{ v.label }}">{{ v.label }}</span>
+                <div class="lit-bar-track">
+                  <span class="lit-bar-zero"></span>
+                  {% if v.value >= 0 %}
+                  <span class="lit-bar-fill pos" style="left:50%;width:{{ v.width_pct }}%"></span>
+                  {% else %}
+                  <span class="lit-bar-fill neg" style="right:50%;width:{{ v.width_pct }}%"></span>
+                  {% endif %}
+                </div>
+                <span class="lit-bar-val">{{ "%+.2f"|format(v.value) }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="lit-note">{{ sc.note }}</p>
+      </div>
+
+      {% set ivs = lit.sections.in_vivo_silencing %}
+      <div class="card lit-section">
+        <div class="card-head">
+          <div>
+            <h2 class="title-with-icon"><span class="title-icon tone-violet">{{ icon('flask', 17) }}</span><span>{{ ivs.label }}<span class="meta-quiet">{{ ivs.metrics.n_papers }} 篇文献 · 案例卡</span></span></h2>
+          </div>
+          <span class="badge badge-warn">{{ ivs.badge }}</span>
+        </div>
+        <div class="lit-metrics">
+          <span><strong>{{ ivs.metrics.n_papers }}</strong> 篇文献</span>
+          <span><strong>{{ ivs.metrics.n_formula_records }}</strong> 个配方记录</span>
+          <span><strong>{{ ivs.metrics.n_readouts }}</strong> 条读数</span>
+        </div>
+        <p class="lit-summary">{{ ivs.summary }}</p>
+        <ul class="lit-trends">{% for t in ivs.trends %}<li>{{ t }}</li>{% endfor %}</ul>
+        <div class="lit-case-grid">
+          {% for p in ivs.papers %}
+          <div class="lit-case">
+            <div class="lit-paper-head">
+              <strong>{{ p.short }}</strong>
+              <span class="meta-quiet">{{ p.n_formulas }} 个配方记录 · {{ p.n_rows }} 条读数</span>
+            </div>
+            <details>
+              <summary>查看配方与原始读数</summary>
+              {% for f in p.formulas %}
+              <div class="lit-formula">
+                <div class="lit-formula-head"><strong>{{ f.label }}</strong></div>
+                <ul class="lit-readouts">
+                  {% for r in f.readouts %}
+                  <li><span title="{{ r.label }}">{{ r.label }}</span><strong>{{ "%+.2f"|format(r.value) }}</strong></li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endfor %}
+            </details>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="lit-note">{{ ivs.note }}</p>
+      </div>
+
+      {% if lit.other_untrained %}
+      <div class="card lit-section">
+        <div class="card-head">
+          <div>
+            <h2 class="title-with-icon"><span class="title-icon tone-amber">{{ icon('layers', 17) }}</span><span>其他暂不做模型的目标<span class="meta-quiet">只记录证据规模</span></span></h2>
+          </div>
+        </div>
+        <div class="lit-other-grid">
+          {% for o in lit.other_untrained %}
+          <div class="lit-other">
+            <div class="lit-paper-head"><strong>{{ o.label }}</strong><span class="meta-quiet">{{ o.n_papers }} 篇 · {{ o.n_formulas }} 个配方记录 · {{ o.n_readouts }} 条读数</span></div>
+            <p>{{ o.note }}</p>
+            <p class="meta-quiet">文献：{{ o.papers|join('、') }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="card"><p class="muted">暂无法读取文献观察摘要。</p></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v=4" defer></script>
+<script src="{{ url_for('static', filename='js/evidence.js') }}?v=22" defer></script>
+{% endblock %}

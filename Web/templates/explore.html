@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fingerprint, icon %}
+{% block title %}Explore · LNP Formulation Lab{% endblock %}
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">首页</a><span>/</span><span>配方库</span></div>
+    <div class="page-head-row page-head-row-art">
+      <div class="page-head-main">
+        <div class="page-head-title">
+          <span class="page-head-icon tone-teal">{{ icon('book', 22) }}</span>
+          <div>
+            <h1>配方库</h1>
+            <p class="page-lead">直接搜脂质、载荷和细胞系等</p>
+          </div>
+        </div>
+        <div class="head-links">
+          <a class="text-link link-icon" href="{{ url_for('explore.combinations') }}">{{ icon('grid', 14) }}三脂质组合</a>
+        </div>
+      </div>
+      <div class="page-head-art" aria-hidden="true">
+        <img src="{{ url_for('static', filename='img/home-explore.svg') }}" alt="" width="440" height="264">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <form class="filter-panel" method="get" action="{{ url_for('explore.index') }}" aria-label="筛选配方">
+      {% if is_en %}<input type="hidden" name="lang" value="en">{% endif %}
+      <div class="filter-primary">
+        <label class="field field-grow">
+          <span class="field-label field-label-icon">{{ icon('search', 13) }}模糊搜索</span>
+          <span class="search-input-wrap">
+            <span class="search-input-icon" aria-hidden="true">{{ icon('search', 16) }}</span>
+            <input type="search" name="q" value="{{ filters.q }}" placeholder="输入脂质、载荷、细胞系或文献作者/年份，如 SM102、DSPC、Binici">
+          </span>
+        </label>
+        <label class="field field-route">
+          <span class="field-label field-label-icon">{{ icon('route', 13) }}递送途径</span>
+          <select name="route" data-filter-route>
+            <option value="">全部</option>
+            {% for r in options.route_options %}
+            <option value="{{ r.value }}" {% if filters.route == r.value %}selected{% endif %}>{{ r.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field field-target">
+          <span class="field-label field-label-icon">{{ icon('readout', 13) }}读数类型</span>
+          <select name="target_family" data-filter-target>
+            <option value="">全部</option>
+            {% for t in options.target_family_options %}
+            <option value="{{ t.value }}" {% if filters.target_family == t.value %}selected{% endif %}>{{ t.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field field-sort">
+          <span class="field-label field-label-icon">{{ icon('sort', 13) }}排序</span>
+          <select name="sort" data-filter-sort>
+            {% for group in sort_groups %}
+            <optgroup label="{{ group.label }}" data-sort-group>
+              {% for o in group.options %}
+              <option value="{{ o.value }}" data-sort-family="{{ o.family }}" data-sort-route="{{ o.route }}" {% if not o.compatible %}disabled hidden{% endif %} {% if filters.sort == o.value %}selected{% endif %}>{{ o.label }}</option>
+              {% endfor %}
+            </optgroup>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="filter-submit">
+          <button class="btn btn-primary" type="submit">{{ icon('search', 15) }}筛选</button>
+          {% if active_filters %}
+          <a class="text-link filter-clear" href="{{ url_for('explore.index') }}">清除</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="search-hints" aria-label="搜索示例">
+        <span class="search-hints-label">试试：</span>
+        {% for hint in ['SM-102', 'ALC-0315', 'MC3', 'DSPC', '胆固醇', 'mRNA', '体外'] %}
+        <button type="button" class="search-chip" data-search-chip="{{ hint }}">{{ hint }}</button>
+        {% endfor %}
+        <span class="search-hint-note">支持模糊匹配，不知道全名也能搜</span>
+      </div>
+
+      {% for k in ['reference', 'ionizable', 'helper', 'sterol', 'peg'] %}
+      {% if filters.get(k) %}<input type="hidden" name="{{ k }}" value="{{ filters[k] }}">{% endif %}
+      {% endfor %}
+    </form>
+
+    {% if active_filters %}
+    <div class="active-filters" aria-label="当前筛选">
+      <span class="active-filters-label">当前筛选</span>
+      {% for c in active_filters %}
+      <a class="active-filter" href="{{ c.remove_url }}" title="移除该筛选">{{ c.label }}：{{ c.value }} <span aria-hidden="true">×</span></a>
+      {% endfor %}
+      <a class="text-link active-filters-clear" href="{{ url_for('explore.index') }}">清除全部</a>
+    </div>
+    {% endif %}
+
+    <div class="result-bar">
+      <span>共 <strong>{{ result.pagination.total }}</strong> 个配方，第 {{ result.pagination.page }} / {{ result.pagination.pages }} 页</span>
+      <span class="result-bar-hint">☑️ 配方比较</span>
+    </div>
+
+    {% if result['items'] %}
+    {% set eff_sort = result.sort and result.sort.is_efficacy %}
+    <div class="formula-head">
+      <span></span>
+      <span>配方与来源</span>
+      <span>组成（mol%）</span>
+      <span class="head-metrics{% if eff_sort %} is-single{% endif %}">
+        {% if eff_sort %}
+        <span>{{ result.sort.metric_label }}（篇内相对）</span>
+        {% else %}
+        <span>粒径 nm</span><span>PDI</span><span>EE %</span><span>Zeta mV</span>
+        {% endif %}
+      </span>
+      <span></span>
+    </div>
+    <div class="formula-list">
+      {% for item in result['items'] %}
+      <article class="formula-row{% if eff_sort %} is-efficacy-sort{% endif %}">
+        <label class="row-check">
+          <input type="checkbox" class="compare-check" value="{{ item.formula_id }}" data-compare-id data-compare-label="{{ item.display_name }}" aria-label="选择该配方进行比较">
+        </label>
+
+        <div class="formula-main">
+          <div class="formula-title-line">
+            <a class="formula-link" href="{{ url_for('explore.detail', formula_id=item.formula_id) }}">{{ item.display_name }}</a>
+            {% if item.arm_type == 'control' %}<span class="badge badge-warn">对照</span>{% endif %}
+          </div>
+          <p class="formula-ref">{{ item.reference_name }}</p>
+        </div>
+
+        <div class="formula-comp">
+          {{ fingerprint(item.ionizable_lipid_mol_pct, item.helper_lipid_mol_pct, item.sterol_mol_pct, item.peg_lipid_mol_pct, item.extra_lipid_mol_pct, 'fp-sm') }}
+          <div class="lipid-stack">
+            {% if item.ionizable_lipid not in ('N.A.', '', none) %}<span class="lipid-pill lipid-ionizable"><i></i>{{ item.ionizable_lipid }} <b>{{ item.ionizable_lipid_mol_pct if item.ionizable_lipid_mol_pct is not none else '—' }}%</b></span>{% endif %}
+            {% if item.helper_lipid not in ('N.A.', '', none) %}<span class="lipid-pill lipid-helper"><i></i>{{ item.helper_lipid }} <b>{{ item.helper_lipid_mol_pct if item.helper_lipid_mol_pct is not none else '—' }}%</b></span>{% endif %}
+            {% if item.sterol not in ('N.A.', '', none) %}<span class="lipid-pill lipid-sterol"><i></i>{{ item.sterol }} <b>{{ item.sterol_mol_pct if item.sterol_mol_pct is not none else '—' }}%</b></span>{% endif %}
+            {% if item.peg_lipid not in ('N.A.', '', none) %}<span class="lipid-pill lipid-peg"><i></i>{{ item.peg_lipid }} <b>{{ item.peg_lipid_mol_pct if item.peg_lipid_mol_pct is not none else '—' }}%</b></span>{% endif %}
+            {% if item.extra_lipid not in ('N.A.', '', none) %}<span class="lipid-pill lipid-extra"><i></i>{{ item.extra_lipid }} <b>{{ item.extra_lipid_mol_pct if item.extra_lipid_mol_pct is not none else '—' }}%</b></span>{% endif %}
+          </div>
+          <span class="formula-sum">Σ {{ item.mol_pct_sum if item.mol_pct_sum is not none else '—' }}%，{{ item.n_rows }} 条测量</span>
+        </div>
+
+        <div class="formula-metrics">
+          {% if eff_sort %}
+          <div data-metric-label="{{ result.sort.metric_label }}（篇内相对）" title="篇内相对：以篇内中位或参照组为 1×">
+            <span class="sr-only">{{ result.sort.metric_label }}（篇内相对）</span>
+            <strong{% if item.sort_value is none %} class="metric-empty"{% endif %}>{{ item.sort_metric_text }}</strong>
+          </div>
+          {% else %}
+          <div data-metric-label="粒径 nm"><span class="sr-only">粒径 nm</span><strong>{{ "%.1f"|format(item.size_nm) if item.size_nm is not none else '—' }}</strong></div>
+          <div data-metric-label="PDI"><span class="sr-only">PDI</span><strong>{{ "%.3f"|format(item.pdi) if item.pdi is not none else '—' }}</strong></div>
+          <div data-metric-label="包封率 EE %"><span class="sr-only">包封率 EE %</span><strong>{{ "%.1f"|format(item.ee_pct) if item.ee_pct is not none else '—' }}</strong></div>
+          <div data-metric-label="Zeta mV"><span class="sr-only">Zeta 电位 mV</span><strong>{{ "%.2f"|format(item.zeta_potential_mv) if item.zeta_potential_mv is not none else '—' }}</strong></div>
+          {% endif %}
+        </div>
+
+        <a class="row-arrow" href="{{ url_for('explore.detail', formula_id=item.formula_id) }}" aria-label="查看配方详情">→</a>
+      </article>
+      {% endfor %}
+    </div>
+
+    <nav class="pagination" aria-label="分页">
+      <label class="page-size">
+        <span class="page-size-label">每页</span>
+        <select data-page-size aria-label="每页展示数量">
+          {% for opt in pagination.per_page_options %}
+          <option value="{{ opt.url }}"{% if opt.current %} selected{% endif %}>{{ opt.size }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% if pagination.prev_url %}<a class="btn btn-secondary btn-sm" href="{{ pagination.prev_url }}">← 上一页</a>{% else %}<span class="btn btn-secondary btn-sm is-disabled">← 上一页</span>{% endif %}
+      <div class="page-numbers">
+        {% for p in pagination.page_links %}
+        <a class="page-link {% if p.current %}is-current{% endif %}" href="{{ p.url }}">{{ p.page }}</a>
+        {% endfor %}
+      </div>
+      {% if pagination.next_url %}<a class="btn btn-secondary btn-sm" href="{{ pagination.next_url }}">下一页 →</a>{% else %}<span class="btn btn-secondary btn-sm is-disabled">下一页 →</span>{% endif %}
+    </nav>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">{{ icon('search', 24) }}</span>
+      <h3>没有匹配的配方</h3>
+      <p>可以换个说法或缩短关键词，也可以直接点下面的示例：</p>
+      <div class="empty-hints">
+        {% for hint in ['SM-102', 'DSPC', 'mRNA', 'Binici'] %}
+        <a class="search-chip" href="{{ url_for('explore.index', q=hint) }}">{{ hint }}</a>
+        {% endfor %}
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('explore.index') }}">清除筛选，查看全部配方</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="compare-bar" data-compare-bar hidden>
+  <div class="container compare-bar-inner">
+    <div class="compare-bar-main">
+      <span data-compare-summary><strong data-compare-count>0</strong> / 3 个配方已选择</span>
+      <div class="compare-chips" data-compare-chips aria-label="已选配方"></div>
+    </div>
+    <div class="compare-bar-actions">
+      <button class="btn btn-ghost btn-sm" type="button" data-compare-clear>清空</button>
+      <button class="btn btn-primary btn-sm" type="button" data-compare-go>{{ icon('compare', 14) }}比较所选配方</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/explore.js') }}?v=9" defer></script>
+{% endblock %}

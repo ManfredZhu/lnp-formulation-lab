@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}比较配方 · Explore{% endblock %}
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">首页</a><span>/</span><a href="{{ back_href }}">配方库</a><span>/</span><span>比较</span></div>
+    <div class="page-head-title">
+      <span class="page-head-icon tone-teal">{{ icon('compare', 22) }}</span>
+      <div>
+        <h1>配方并列比较</h1>
+        <p class="page-lead">最多 3 个配方。不同栏位只展示文献报告值；跨文献的方法与条件差异使数值不可直接排序。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="container">
+    {% if error %}
+    <div class="callout callout-error">
+      <strong>无法比较</strong>
+      <p>{{ error }}</p>
+      <a class="btn btn-secondary btn-sm" href="{{ back_href }}">返回探索页选择配方</a>
+    </div>
+    {% else %}
+    <div class="callout callout-warn"><strong>边界提醒</strong><p>{{ data.warning }}</p></div>
+    <div class="table-wrap compare-table-wrap">
+      <table class="data-table compare-table" style="--compare-cols: {{ data.formulas|length }};">
+        <thead>
+          <tr>
+            <th class="compare-field-col">字段</th>
+            {% for f in data.formulas %}
+            <th>
+              <a class="formula-link" href="{{ url_for('explore.detail', formula_id=f.formula_id) }}">{{ f.display_name }}</a>
+              <div class="cell-meta">{{ f.reference_short }}</div>
+            </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% set ns = namespace(section='') %}
+          {% for row in data.fields %}
+            {% if row.section != ns.section %}
+              {% set ns.section = row.section %}
+              <tr class="section-row"><td colspan="{{ data.formulas|length + 1 }}">{{ row.section }}</td></tr>
+            {% endif %}
+            <tr class="{% if row.different %}is-different{% endif %}">
+              <th scope="row">{{ row.label }}{% if row.different %}<span class="diff-dot" title="栏位间不同"></span>{% endif %}</th>
+              {% for v in row['values'] %}
+              <td>{% if v is none or v == '' %}—{% else %}{{ v }}{% endif %}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-actions">
+      <a class="btn btn-secondary" href="{{ back_href }}">{{ icon('arrow-left', 15) }}返回列表继续选择</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

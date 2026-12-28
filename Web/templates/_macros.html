@@ -1,0 +1,126 @@
+{% macro fingerprint(ion_pct, helper_pct, sterol_pct, peg_pct, extra_pct, size='') -%}
+<div class="fp {{ size }}" aria-hidden="true">
+  {% for pct, cls in [(ion_pct, 'ion'), (helper_pct, 'helper'), (sterol_pct, 'sterol'), (peg_pct, 'peg'), (extra_pct, 'extra')] %}
+  {% set v = pct|float(0) if pct is not none and pct != '' else 0 %}
+  <span class="fp-seg fp-{{ cls }}{% if v <= 0 %} is-empty{% endif %}" style="width: {{ v if v > 0 else 0 }}%"></span>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro readiness_label(target_key='', readiness='') -%}
+{%- if readiness == 'Ready' -%}可用
+{%- elif readiness == 'Limited' and target_key in ['phys:ee_pct', 'phys:size_nm', 'phys:pdi'] -%}探索可用 · 仅供参考
+{%- elif readiness == 'Limited' -%}信号有限 · 仅供参考
+{%- else -%}暂未开放预测
+{%- endif -%}
+{%- endmacro %}
+
+{% macro icon(name, size=18, class_name='') -%}
+<svg class="ui-icon {{ class_name }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == 'sliders' -%}
+  <path d="M4 7h3M11 7h9M4 17h9M17 17h3"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>
+{%- elif name == 'book' -%}
+  <path d="M4 5.5c2.5-.8 5.2-.8 8 .5 2.8-1.3 5.5-1.3 8-.5V19c-2.5-.8-5.2-.8-8 .5-2.8-1.3-5.5-1.3-8-.5V5.5Z"/><path d="M12 6v13.5"/>
+{%- elif name == 'shield' -%}
+  <path d="M12 3.5 19 6v5.5c0 4.3-2.8 7.5-7 9-4.2-1.5-7-4.7-7-9V6l7-2.5Z"/><path d="m9 12 2.1 2.1L15.2 10"/>
+{%- elif name == 'alert' -%}
+  <path d="M12 4 21 19.5H3L12 4Z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.6" r="0.9" fill="currentColor" stroke="none"/>
+{%- elif name == 'sum' -%}
+  <circle cx="12" cy="12" r="8"/><path d="M8.7 8.7h6.6M8.7 15.3h6.6M8.9 8.7l6.2 6.6M15.1 8.7l-6.2 6.6"/>
+{%- elif name == 'rows' -%}
+  <path d="M8 7h12M8 12h12M8 17h12"/><circle cx="4.5" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17" r="1.2" fill="currentColor" stroke="none"/>
+{%- elif name == 'conflict' -%}
+  <path d="M4 12h6M10 12l4-5h6M10 12l4 5h6M17 4l3 3-3 3M17 14l3 3-3 3"/>
+{%- elif name == 'readout' -%}
+  <path d="M3 12h4l2.5-7 5 14 2.5-7h4"/>
+{%- elif name == 'particle' -%}
+  <circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/>
+{%- elif name == 'scatter' -%}
+  <circle cx="8" cy="15" r="2"/><circle cx="15" cy="8" r="2"/><circle cx="16.5" cy="15.5" r="1.3"/><circle cx="7.5" cy="7.5" r="1.1"/>
+{%- elif name == 'package' -%}
+  <path d="M4.5 8.2 12 4l7.5 4.2v7.6L12 20l-7.5-4.2V8.2Z"/><path d="M4.5 8.2 12 12.4l7.5-4.2M12 12.4V20"/>
+{%- elif name == 'zap' -%}
+  <path d="M13.2 3 5.5 13.5h5.2L10.8 21l7.7-10.5h-5.2L13.2 3Z"/>
+{%- elif name == 'method' -%}
+  <path d="M12 3.5c3 3.6 5.5 6.4 5.5 9.6a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6 5.5-9.6Z"/>
+{%- elif name == 'anchor' -%}
+  <circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 12.5c0 4.2 3.2 7.3 7 7.3s7-3.1 7-7.3M3.5 13.5H7M17 13.5h3.5"/>
+{%- elif name == 'compare' -%}
+  <path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3"/>
+{%- elif name == 'layers' -%}
+  <path d="m12 3.5 8 4.2-8 4.2-8-4.2 8-4.2Z"/><path d="m4.8 11.5 7.2 3.8 7.2-3.8M4.8 15.5 12 19.3l7.2-3.8"/>
+{%- elif name == 'shuffle' -%}
+  <path d="M4 7h3.5c3 0 4.5 2 5.5 5s2.5 5 5.5 5H20M17 14l3 3-3 3M4 17h3.5c1.2 0 2.2-.3 3-1M13.5 8c.8-.7 1.8-1 3-1H20M17 4l3 3-3 3"/>
+{%- elif name == 'gauge' -%}
+  <path d="M4.5 16a8 8 0 1 1 15 0"/><path d="m12 14 3.5-4.5"/><circle cx="12" cy="14" r="1.3" fill="currentColor" stroke="none"/>
+{%- elif name == 'search' -%}
+  <circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 4.4 4.4"/>
+{%- elif name == 'filter' -%}
+  <path d="M4 5.5h16l-6.2 7.2v5.4l-3.6 1.4v-6.8L4 5.5Z"/>
+{%- elif name == 'globe' -%}
+  <circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.3 2.4 3.3 5.1 3.3 8.2s-1 5.8-3.3 8.2c-2.3-2.4-3.3-5.1-3.3-8.2S9.7 6.2 12 3.8Z"/>
+{%- elif name == 'compass' -%}
+  <circle cx="12" cy="12" r="8.2"/><path d="m15.4 8.6-2 4.8-4.8 2 2-4.8 4.8-2Z"/>
+{%- elif name == 'trophy' -%}
+  <path d="M8 4.5h8v4.2a4 4 0 0 1-8 0V4.5Z"/><path d="M8 6.2H5.2v1.4A2.8 2.8 0 0 0 8 10.4M16 6.2h2.8v1.4A2.8 2.8 0 0 1 16 10.4M12 12.8v3.4M8.6 19.3h6.8M10.2 16.2h3.6"/>
+{%- elif name == 'target' -%}
+  <circle cx="12" cy="12" r="7.8"/><circle cx="12" cy="12" r="3.8"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2"/>
+{%- elif name == 'database' -%}
+  <ellipse cx="12" cy="5.8" rx="7" ry="2.8"/><path d="M5 5.8v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6M5 11.8v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/>
+{%- elif name == 'scale' -%}
+  <path d="M12 4.5v15M7 19.5h10M5.5 7.5h13M5.5 7.5 3 13a3 3 0 0 0 5 0L5.5 7.5ZM18.5 7.5 16 13a3 3 0 0 0 5 0l-2.5-5.5Z"/>
+{%- elif name == 'bar-chart' -%}
+  <path d="M4 4v16h16"/><path d="M7.5 16.5v-4.2M11.7 16.5V8.2M15.9 16.5v-6.4"/>
+{%- elif name == 'chart' -%}
+  <path d="M4 4v16h16"/><path d="m6.5 15 4-4.5 3.2 2.6 5-6"/>
+{%- elif name == 'grid' -%}
+  <rect x="4" y="4" width="6.4" height="6.4" rx="1"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1"/>
+{%- elif name == 'table' -%}
+  <rect x="3.5" y="5" width="17" height="14" rx="1.6"/><path d="M3.5 10h17M9.5 10v9"/>
+{%- elif name == 'flask' -%}
+  <path d="M9 3.5h6M10 3.5v5.2l-4.2 7.2a2 2 0 0 0 1.7 3h9a2 2 0 0 0 1.7-3L14 8.7V3.5"/><path d="M7.6 14.2h8.8"/>
+{%- elif name == 'tune' -%}
+  <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>
+{%- elif name == 'lock' -%}
+  <rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/>
+{%- elif name == 'rotate' -%}
+  <path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.2 4.8v4.4h4.4"/>
+{%- elif name == 'upload' -%}
+  <path d="M12 15.5V4.5M8 8.2l4-4 4 4M4.5 15.5v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>
+{%- elif name == 'download' -%}
+  <path d="M12 4.5v11M8 11.8l4 4 4-4M4.5 15.5v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>
+{%- elif name == 'link' -%}
+  <path d="M10 13.8a3.5 3.5 0 0 0 5 .2l2.5-2.5a3.5 3.5 0 0 0-5-5L11 8M14 10.2a3.5 3.5 0 0 0-5-.2l-2.5 2.5a3.5 3.5 0 0 0 5 5L13 16"/>
+{%- elif name == 'bookmark' -%}
+  <path d="M7 4.5h10v15l-5-3.2-5 3.2v-15Z"/>
+{%- elif name == 'sparkles' -%}
+  <path d="m12 3.8 1.5 4.2 4.3 1.5-4.3 1.5L12 15.2l-1.5-4.2L6.2 9.5l4.3-1.5L12 3.8ZM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>
+{%- elif name == 'check-circle' -%}
+  <circle cx="12" cy="12" r="8.2"/><path d="m8.4 12.3 2.4 2.4 4.8-5"/>
+{%- elif name == 'info' -%}
+  <circle cx="12" cy="12" r="8.2"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/>
+{%- elif name == 'help' -%}
+  <circle cx="12" cy="12" r="8.2"/><path d="M9.6 9.4a2.5 2.5 0 1 1 4.1 1.9c-.9.7-1.7 1.2-1.7 2.4"/><circle cx="12" cy="16.7" r="1" fill="currentColor" stroke="none"/>
+{%- elif name == 'message' -%}
+  <path d="M4.5 5.5h15v10.5h-7.2L8 19.5v-3.5H4.5V5.5Z"/><path d="M8 9.2h8M8 12.4h5.5"/>
+{%- elif name == 'copy' -%}
+  <rect x="8.5" y="8.5" width="10.5" height="11" rx="1.6"/><path d="M15.5 8.5V6.2A1.7 1.7 0 0 0 13.8 4.5H6.2A1.7 1.7 0 0 0 4.5 6.2v8.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/>
+{%- elif name == 'route' -%}
+  <circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h5.5a3 3 0 0 1 0 6H10a3 3 0 0 0 0 6h6"/>
+{%- elif name == 'sort' -%}
+  <path d="M7 4.5v15M4.2 7.3 7 4.5l2.8 2.8M17 19.5v-15M14.2 16.7 17 19.5l2.8-2.8"/>
+{%- elif name == 'molecule' -%}
+  <path d="m12 3.5 7 4v9l-7 4-7-4v-9l7-4Z"/><circle cx="12" cy="12" r="2.6"/>
+{%- elif name == 'ruler' -%}
+  <path d="M3.5 16.5 16.5 3.5l4 4-13 13-4-4Z"/><path d="m7 12 1.8 1.8M9.8 9.2l1.8 1.8M12.6 6.4l1.8 1.8"/>
+{%- elif name == 'arrow-right' -%}
+  <path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5"/>
+{%- elif name == 'arrow-left' -%}
+  <path d="M19.5 12h-14M11 6.5 5.5 12l5.5 5.5"/>
+{%- elif name == 'chevron-down' -%}
+  <path d="m6 9.5 6 6 6-6"/>
+{%- elif name == 'send' -%}
+  <path d="M20.5 4 3.8 10.2l6.2 2.4 2.4 6.2L20.5 4Z"/><path d="m10 12.6 4.2-4.2"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}

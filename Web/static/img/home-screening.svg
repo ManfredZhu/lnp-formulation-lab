@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 264" role="img" aria-labelledby="scrTitle scrDesc">
+  <title id="scrTitle">候选筛选示意</title>
+  <desc id="scrDesc">勾选脂质组分后，生成按排序展示的候选配方列表</desc>
+  <defs>
+    <pattern id="scrDots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#14503F" opacity="0.10"/>
+    </pattern>
+    <filter id="scrShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#23330E" flood-opacity="0.13"/>
+    </filter>
+  </defs>
+
+  <rect width="440" height="264" fill="#EDF2E3"/>
+  <rect width="440" height="264" fill="url(#scrDots)"/>
+  <circle cx="46" cy="42" r="82" fill="#D5E6D4" opacity="0.72"/>
+  <circle cx="404" cy="224" r="62" fill="#C9DA4F" opacity="0.20"/>
+  <circle cx="28" cy="232" r="2.2" fill="#14503F" opacity="0.30"/>
+  <circle cx="412" cy="34" r="2.4" fill="#14503F" opacity="0.26"/>
+  <path d="M396 70v7M392.5 73.5h7" stroke="#14503F" stroke-width="1.6" stroke-linecap="round" opacity="0.32"/>
+
+  <!-- 左侧：组分条件卡 -->
+  <g filter="url(#scrShadow)">
+    <rect x="24" y="38" width="126" height="188" rx="14" fill="#FFFFFF" stroke="#D2E0D4"/>
+  </g>
+  <rect x="40" y="54" width="46" height="7" rx="3.5" fill="#B7C8BF"/>
+  <circle cx="132" cy="57.5" r="3" fill="#C9DA4F"/>
+
+  <g>
+    <!-- 可电离脂质：已选 -->
+    <rect x="38" y="76" width="98" height="20" rx="10" fill="#F1F5EE"/>
+    <circle cx="51" cy="86" r="5" fill="#236A66"/>
+    <rect x="62" y="82" width="34" height="8" rx="4" fill="#D8E5DD"/>
+    <circle cx="119" cy="86" r="6" fill="#14503F"/>
+    <path d="M116 86l2.2 2.4 4.2-4.8" fill="none" stroke="#D7E56F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 辅助脂质：已选 -->
+    <rect x="38" y="104" width="98" height="20" rx="10" fill="#F1F5EE"/>
+    <circle cx="51" cy="114" r="5" fill="#C08A36"/>
+    <rect x="62" y="110" width="28" height="8" rx="4" fill="#D8E5DD"/>
+    <circle cx="119" cy="114" r="6" fill="#14503F"/>
+    <path d="M116 114l2.2 2.4 4.2-4.8" fill="none" stroke="#D7E56F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 甾醇：未选 -->
+    <rect x="38" y="132" width="98" height="20" rx="10" fill="#F5F7F2"/>
+    <circle cx="51" cy="142" r="5" fill="#6E648F"/>
+    <rect x="62" y="138" width="38" height="8" rx="4" fill="#E1E8DF"/>
+    <circle cx="119" cy="142" r="6" fill="#E1E9E3"/>
+
+    <!-- PEG 脂质：已选 -->
+    <rect x="38" y="160" width="98" height="20" rx="10" fill="#F1F5EE"/>
+    <circle cx="51" cy="170" r="5" fill="#55805F"/>
+    <rect x="62" y="166" width="32" height="8" rx="4" fill="#D8E5DD"/>
+    <circle cx="119" cy="170" r="6" fill="#14503F"/>
+    <path d="M116 170l2.2 2.4 4.2-4.8" fill="none" stroke="#D7E56F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 额外组分：未选 -->
+    <rect x="38" y="188" width="98" height="20" rx="10" fill="#F5F7F2"/>
+    <circle cx="51" cy="198" r="4.6" fill="none" stroke="#AC5F50" stroke-width="1.6" stroke-dasharray="2.5 2.5"/>
+    <rect x="62" y="194" width="30" height="8" rx="4" fill="#E1E8DF"/>
+    <circle cx="119" cy="198" r="6" fill="#E1E9E3"/>
+  </g>
+
+  <!-- 条件到候选列表的连接 -->
+  <path d="M157 132H168" fill="none" stroke="#14503F" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 6"/>
+  <path d="M164 126L170 132L164 138" fill="none" stroke="#14503F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="161" cy="112" r="2.6" fill="#C9DA4F"/>
+
+  <!-- 右侧：排序候选列表 -->
+  <g filter="url(#scrShadow)">
+    <rect x="174" y="32" width="236" height="200" rx="16" fill="#FFFFFF" stroke="#D2E0D4"/>
+  </g>
+  <rect x="192" y="49" width="56" height="7" rx="3.5" fill="#B7C8BF"/>
+  <circle cx="390" cy="52" r="9" fill="#E4F0EA"/>
+  <path d="M385.6 49.2h8.8l-3.3 3.5v3.8l-2.2 1v-4.8z" fill="#14503F"/>
+
+  <!-- 候选 1：当前最优，深色强调 -->
+  <rect x="190" y="72" width="204" height="42" rx="12" fill="#F1F8F4" stroke="#14503F" stroke-opacity="0.36"/>
+  <circle cx="211" cy="93" r="10" fill="#14503F"/>
+  <path d="M206 93l3.5 3.5 6-7" fill="none" stroke="#D7E56F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="230" y="82" width="94" height="9" rx="4.5" fill="#DCE8E1"/>
+  <rect x="230" y="82" width="26" height="9" rx="4.5" fill="#236A66"/>
+  <rect x="256" y="82" width="16" height="9" fill="#C08A36"/>
+  <rect x="272" y="82" width="22" height="9" fill="#6E648F"/>
+  <rect x="294" y="82" width="18" height="9" fill="#55805F"/>
+  <rect x="230" y="99" width="58" height="5" rx="2.5" fill="#B7C8BF"/>
+  <rect x="296" y="99" width="22" height="5" rx="2.5" fill="#D7E1DB"/>
+  <rect x="344" y="82" width="34" height="22" rx="11" fill="#ECF4D9"/>
+  <rect x="352" y="89" width="4.5" height="8" rx="2.2" fill="#14503F"/>
+  <rect x="359.5" y="86" width="4.5" height="14" rx="2.2" fill="#14503F"/>
+  <rect x="367" y="91" width="4.5" height="6" rx="2.2" fill="#9DB7A9"/>
+
+  <!-- 候选 2 -->
+  <rect x="190" y="124" width="204" height="42" rx="12" fill="#F8FBF8" stroke="#E0E8E2"/>
+  <circle cx="211" cy="145" r="10" fill="#E8EFE9"/>
+  <circle cx="211" cy="145" r="3" fill="#9AB1A2"/>
+  <rect x="230" y="134" width="94" height="9" rx="4.5" fill="#E3EBE4"/>
+  <rect x="230" y="134" width="22" height="9" rx="4.5" fill="#236A66" opacity="0.72"/>
+  <rect x="252" y="134" width="18" height="9" fill="#C08A36" opacity="0.72"/>
+  <rect x="270" y="134" width="20" height="9" fill="#6E648F" opacity="0.72"/>
+  <rect x="290" y="134" width="20" height="9" fill="#55805F" opacity="0.72"/>
+  <rect x="230" y="151" width="46" height="5" rx="2.5" fill="#C7D3C9"/>
+  <rect x="284" y="151" width="26" height="5" rx="2.5" fill="#E1E8E2"/>
+  <rect x="344" y="134" width="34" height="22" rx="11" fill="#F1F5EF"/>
+  <rect x="352" y="141" width="4.5" height="8" rx="2.2" fill="#9AB1A2"/>
+  <rect x="359.5" y="138" width="4.5" height="14" rx="2.2" fill="#9AB1A2"/>
+  <rect x="367" y="143" width="4.5" height="6" rx="2.2" fill="#C9D6CC"/>
+
+  <!-- 候选 3 -->
+  <rect x="190" y="176" width="204" height="42" rx="12" fill="#F8FBF8" stroke="#E0E8E2"/>
+  <circle cx="211" cy="197" r="10" fill="#E8EFE9"/>
+  <circle cx="211" cy="197" r="3" fill="#9AB1A2"/>
+  <rect x="230" y="186" width="94" height="9" rx="4.5" fill="#E3EBE4"/>
+  <rect x="230" y="186" width="20" height="9" rx="4.5" fill="#236A66" opacity="0.6"/>
+  <rect x="250" y="186" width="20" height="9" fill="#C08A36" opacity="0.6"/>
+  <rect x="270" y="186" width="18" height="9" fill="#6E648F" opacity="0.6"/>
+  <rect x="288" y="186" width="22" height="9" fill="#55805F" opacity="0.6"/>
+  <rect x="230" y="203" width="50" height="5" rx="2.5" fill="#C7D3C9"/>
+  <rect x="288" y="203" width="20" height="5" rx="2.5" fill="#E1E8E2"/>
+  <rect x="344" y="186" width="34" height="22" rx="11" fill="#F1F5EF"/>
+  <rect x="352" y="193" width="4.5" height="7" rx="2.2" fill="#9AB1A2"/>
+  <rect x="359.5" y="190" width="4.5" height="12" rx="2.2" fill="#9AB1A2"/>
+  <rect x="367" y="195" width="4.5" height="6" rx="2.2" fill="#C9D6CC"/>
+</svg>
